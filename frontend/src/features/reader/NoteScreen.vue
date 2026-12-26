@@ -31,6 +31,7 @@ defineProps<{
   font-size: 1.375rem;
   line-height: 1.25;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 h1 {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import type { ThemeKit } from '@/shared/themes'
 import { unlockLetter, type OpenLetter, type Unlocking } from './letters'
 import NoteScreen from './NoteScreen.vue'
@@ -8,6 +8,7 @@ const props = defineProps<{ slug: string; theme: ThemeKit; hint: string }>()
 const emit = defineEmits<{ unlocked: [letter: OpenLetter] }>()
 
 const id = useId()
+const field = useTemplateRef('field')
 const password = ref('')
 const asking = ref(false)
 const answer = ref<Unlocking>()
@@ -40,8 +41,16 @@ async function unlock() {
   answer.value = undefined
   const result = await unlockLetter(props.slug, password.value)
   asking.value = false
-  if (result.state === 'open') emit('unlocked', result)
-  else answer.value = result
+  if (result.state === 'open') {
+    emit('unlocked', result)
+    return
+  }
+  answer.value = result
+  // The answer pushes the field down. This brings it back into view, ready to try again. Focus alone
+  // does not scroll to a field that already had it.
+  await nextTick()
+  field.value?.focus()
+  field.value?.scrollIntoView({ block: 'nearest' })
 }
 </script>
 
@@ -51,11 +60,18 @@ async function unlock() {
       Pista: {{ hint }}
     </p>
     <form @submit.prevent="unlock">
-      <label :for="`${id}-password`">Clave</label>
+      <!-- Above the field, because the keyboard of the phone covers what is below it. -->
+      <div class="heading">
+        <label :for="`${id}-password`">Clave</label>
+        <p :id="`${id}-problem`" role="alert">
+          {{ problem }}
+        </p>
+      </div>
       <!-- Not a password field: nobody has an account here, so the browser must not offer to
            save it, and it is easier to type a word that can be seen. -->
       <input
         :id="`${id}-password`"
+        ref="field"
         v-model="password"
         type="text"
         maxlength="128"
@@ -71,9 +87,6 @@ async function unlock() {
       <button class="note-button" type="submit" :disabled="asking">
         {{ asking ? 'Abriendo…' : 'Abrir la carta' }}
       </button>
-      <p :id="`${id}-problem`" class="problem" role="alert">
-        {{ problem }}
-      </p>
     </form>
   </NoteScreen>
 </template>
@@ -82,11 +95,11 @@ async function unlock() {
 form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.25rem 0.5rem;
+  gap: 0.5rem;
   width: 100%;
 }
 
-label {
+.heading {
   grid-column: 1 / -1;
   text-align: start;
 }
@@ -100,14 +113,10 @@ input {
   background: var(--envelope);
   border: 1.5px solid var(--ink);
   border-radius: 0.5rem;
+  scroll-margin: 1rem;
 }
 
 input[aria-invalid='true'] {
   border-width: 3px;
-}
-
-.problem {
-  grid-column: 1 / -1;
-  text-align: start;
 }
 </style>
