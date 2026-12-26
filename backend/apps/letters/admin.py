@@ -8,6 +8,7 @@ from django.db import transaction
 from django.shortcuts import redirect
 from django.utils.html import format_html
 
+from apps.access import services as access
 from shared.errors import AppError
 
 from . import selectors, services
@@ -81,6 +82,7 @@ class LetterAdmin(admin.ModelAdmin):
     form = LetterForm
     list_display = ("excerpt", "theme_name", "status", "updated_at")
     list_filter = ("status",)
+    actions = ("end_wait",)
 
     def get_queryset(self, request):
         return selectors.letters_of(request.user)
@@ -125,6 +127,13 @@ class LetterAdmin(admin.ModelAdmin):
             "show_save_and_add_another": False,
         }
         return super().render_change_form(request, context, *args, **kwargs)
+
+    @admin.action(description="Quitar la espera de la clave", permissions=["change"])
+    def end_wait(self, request, letters):
+        """The way out when too many wrong passwords left the letter locked for hours."""
+        for letter in letters:
+            access.forget_failures(letter.id)
+        self.message_user(request, "Ya se puede volver a probar la clave.", messages.SUCCESS)
 
     @admin.display(description="así empieza")
     def excerpt(self, letter):
