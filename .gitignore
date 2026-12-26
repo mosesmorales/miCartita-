@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+backend/db.sqlite3
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local variables. frontend/.env is committed on purpose: it only holds public values.
+.env.local
+.env.*.local
+backend/.env
+
+# Tools
+.vercel/
+.DS_Store
+.vscode/
+.idea/

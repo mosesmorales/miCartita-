@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Theme",
+  "description": "Paper, ink, lettering, stickers and QR of a theme. It lives in themes/<id>/v<version>/theme.json, next to its files: textures/, stickers/, tapes/ and font.woff2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "paper", "ink", "accent", "font", "stickers", "tape", "qr"],
+  "properties": {
+    "id": {
+      "description": "Same as the folder of the theme.",
+      "$ref": "#/$defs/slug"
+    },
+    "version": {
+      "description": "Published letters keep the version they were made with. To change a theme, copy its folder to the next version.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "description": "Name shown to people, in Spanish.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "texture"],
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "texture": {
+          "description": "File in textures/. A transparent tile that repeats over the paper color, drawn for a sheet 360 units wide.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.svg$"
+        }
+      }
+    },
+    "ink": {
+      "description": "Color of the text. Also the color of the QR when qr.label is null.",
+      "$ref": "#/$defs/color"
+    },
+    "accent": {
+      "description": "Color for small details. Never for text or for the QR.",
+      "$ref": "#/$defs/color"
+    },
+    "font": {
+      "description": "Family name of the lettering in font.woff2.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "stickers": {
+      "description": "Files in stickers/, without the extension. All of them are square.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" }
+    },
+    "tape": {
+      "description": "File in tapes/, without the extension. A tile that repeats along the strip.",
+      "$ref": "#/$defs/slug"
+    },
+    "qr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dots", "corners", "center", "frame", "label"],
+      "properties": {
+        "dots": {
+          "description": "Shape of the dots, as qr-code-styling names it.",
+          "enum": ["square", "rounded", "dots", "classy", "classy-rounded", "extra-rounded"]
+        },
+        "corners": {
+          "description": "Shape of the three corner squares, as qr-code-styling names it.",
+          "enum": ["square", "dot", "extra-rounded"]
+        },
+        "center": {
+          "description": "Sticker in the middle of the QR. One of the stickers of this theme.",
+          "$ref": "#/$defs/slug"
+        },
+        "frame": {
+          "description": "Edge of the piece of paper that holds the QR.",
+          "enum": ["borde-rasgado", "borde-perforado", "borde-redondeado"]
+        },
+        "label": {
+          "description": "Light label under the QR, for themes with dark paper. Null when the QR goes straight on the paper.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/label" }]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "label": {
+      "title": "QrLabel",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "ink"],
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "ink": {
+          "description": "Color of the QR on the label.",
+          "$ref": "#/$defs/color"
+        }
+      }
+    }
+  }
+}

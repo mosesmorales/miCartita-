@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "noche-estrellada", "version": 1 },
+  "sheetRatio": 2.03,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Para Julián:",
+      "x": 0.5, "y": 0.204, "width": 0.82, "height": 0.053, "rotation": 0,
+      "fontSize": 0.082, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Anoche se fue la luz en toda la colonia y por fin se vieron las estrellas. Conté cuarenta y dos antes de que el vecino sacara la linterna.\n\nInventé una constelación con forma de corazón. Queda justo arriba de tu azotea, a mano derecha de la luna. Búscala cuando no puedas dormir.",
+      "x": 0.5, "y": 0.473, "width": 0.82, "height": 0.45, "rotation": 0,
+      "fontSize": 0.063
+    },
+    {
+      "type": "text",
+      "text": "Buenas noches,\nRenata",
+      "x": 0.5, "y": 0.768, "width": 0.6, "height": 0.091, "rotation": 0,
+      "fontSize": 0.07, "align": "center"
+    },
+    {
+      "type": "sticker", "sticker": "luna",
+      "x": 0.2, "y": 0.094, "width": 0.3, "height": 0.148, "rotation": 0
+    },
+    {
+      "type": "sticker", "sticker": "constelacion",
+      "x": 0.76, "y": 0.099, "width": 0.34, "height": 0.167, "rotation": 6
+    },
+    {
+      "type": "tape",
+      "x": 0.5, "y": 0.975, "width": 0.42, "height": 0.039, "rotation": 2
+    },
+    {
+      "type": "sticker", "sticker": "estrella",
+      "x": 0.18, "y": 0.906, "width": 0.2, "height": 0.099, "rotation": -12
+    },
+    {
+      "type": "sticker", "sticker": "estrella",
+      "x": 0.84, "y": 0.882, "width": 0.14, "height": 0.069, "rotation": 15,
+      "auto": true
+    }
+  ]
+}
