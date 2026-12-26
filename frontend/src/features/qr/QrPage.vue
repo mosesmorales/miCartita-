@@ -319,7 +319,7 @@ h1 {
 @media print {
   .qr-page {
     display: block;
-    padding: 0;
+    padding: 1cm 0 0;
   }
 
   .qr-page > :not(.preview) {
@@ -328,7 +328,7 @@ h1 {
 
   .preview {
     width: var(--print-width);
-    margin: 1cm auto 0;
+    margin: 0 auto;
     print-color-adjust: exact;
   }
 }
