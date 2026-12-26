@@ -2,6 +2,10 @@
 
 Escribes una carta, la decoras sin saber dibujar y la entregas con un QR que parece recortado del mismo papel. Quien lo escanea ve un sobre que se abre y la carta adentro, nada más.
 
+| El sobre | La carta | El editor | El QR |
+| --- | --- | --- | --- |
+| ![Sobre cerrado con un sello de cera, junto al título de la demo](docs/screenshots/sobre.webp) | ![Carta abierta con texto manuscrito, una foto y stickers de flores](docs/screenshots/carta.webp) | ![Editor con la misma carta recién decorada](docs/screenshots/editor.webp) | ![QR con marco de papel rasgado y margaritas](docs/screenshots/qr.webp) |
+
 Puedes probarla sin registrarte en [micartita.vercel.app/demo](https://micartita.vercel.app/demo). En la demo nada se guarda.
 
 ## Cómo está hecha
@@ -42,6 +46,7 @@ themes/      un JSON por tema, con su letra, texturas, stickers y cinta
 backend/     Django: letters, photos, access y accounts
 frontend/    Vue: reader, editor, decorate, qr y demo
 e2e/         pruebas que recorren todo con un navegador
+docs/        las capturas de este archivo
 ```
 
 ## Cómo correrla
@@ -73,6 +78,7 @@ Abre `http://localhost:5173`. Vite reenvía `/api` y `/admin` a Django, así que
 ```bash
 # en backend/
 uv run ruff check
+uv run ruff format --check
 uv run lint-imports
 uv run pytest
 
