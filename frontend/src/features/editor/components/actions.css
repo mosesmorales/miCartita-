@@ -1,0 +1,29 @@
+/* The two kinds of button of the dialogs and the full pages of the editor. */
+.primary,
+.secondary {
+  display: inline-grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1px solid #4a2c2a;
+  border-radius: 0.625rem;
+  font: 600 1rem / 1.2 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: #4a2c2a;
+  color: #fbf3e4;
+}
+
+.secondary {
+  background: none;
+  color: #4a2c2a;
+}
+
+.primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
