@@ -4,13 +4,13 @@ from django.db import models
 
 
 class UnlockAttempts(models.Model):
-    """How many times someone has tried the password of a letter in the current window."""
+    """How many times in a row someone has failed the password of a letter."""
 
     letter = models.OneToOneField(
         "letters.Letter", on_delete=models.CASCADE, primary_key=True, related_name="+"
     )
     count = models.PositiveSmallIntegerField(default=0)
-    window_ends_at = models.DateTimeField()
+    locked_until = models.DateTimeField(null=True)
 
     def __str__(self):
         return f"{self.count} intentos"

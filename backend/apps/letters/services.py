@@ -9,9 +9,10 @@ from django.utils import timezone
 from apps.access import services as access
 from apps.photos import services as photos
 from shared.errors import Problem
+from shared.text import is_storable
 
 from . import selectors
-from .content import problems_in
+from .content import NOT_STORABLE, problems_in
 from .errors import AlreadyPublished, InvalidLetter, LetterLocked
 from .models import Letter
 
@@ -40,6 +41,8 @@ def publish(owner, letter_id: UUID, *, password: str = "", password_hint: str = 
     if password_hint and not password:
         # Whoever writes a hint wants a password, and it cannot be added later.
         raise InvalidLetter(problems=[Problem("password", "Escribiste una pista sin clave.")])
+    if not is_storable(password_hint):
+        raise InvalidLetter(problems=[Problem("passwordHint", NOT_STORABLE)])
 
     letter.password_hash = access.hash_password(password) if password else ""
     letter.password_hint = password_hint

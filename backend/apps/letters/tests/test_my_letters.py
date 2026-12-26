@@ -94,6 +94,8 @@ def test_an_empty_letter_can_be_saved_but_not_published(api, draft, content):
         ({"password": "abc"}, "invalid_password"),
         ({"password": "      "}, "invalid_password"),
         ({"passwordHint": "El nombre del perro"}, "invalid_letter"),
+        ({"password": "margarita", "passwordHint": "La flor\0"}, "invalid_letter"),
+        ({"password": "margarita\ud83d"}, "invalid_password"),
         ({"password": "x" * 129}, "invalid_request"),
     ],
 )
