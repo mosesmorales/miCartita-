@@ -28,6 +28,9 @@ test('opens the sample letter and keeps the button in sight', async ({ page }) =
 })
 
 test('lets anyone make a letter, and keeps nothing', async ({ page }) => {
+  // Vercel adds its comments toolbar to every preview, and the toolbar makes calls of its own.
+  await page.route(/^https:\/\/vercel\.live\//, (route) => route.abort())
+
   const calls: string[] = []
   page.on('request', (request) => {
     const { pathname } = new URL(request.url())

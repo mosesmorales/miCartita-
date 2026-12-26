@@ -25,6 +25,8 @@ Si falta una variable, las pruebas se detienen y dicen cuál. Como crean y publi
 
 El QR siempre lleva la dirección de producción, también cuando lo dibuja una vista previa. La prueba comprueba esa dirección y luego abre la misma ruta en la vista previa, que es donde existe la carta.
 
+Vercel agrega dos cosas que tu computadora no tiene, y las pruebas las toman en cuenta: una barra de comentarios en las vistas previas, que la prueba de la demo bloquea, y un rechazo propio (400) a las direcciones con `%00`, que llega antes que el de Django (404).
+
 En tu computadora, SQLite atiende una escritura a la vez y se queja si llegan varias juntas. Agrega `--workers=1`, o usa Postgres con `DATABASE_URL`.
 
 ## Guiones
