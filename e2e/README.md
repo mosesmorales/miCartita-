@@ -1,0 +1,80 @@
+# Pruebas de punta a punta
+
+Recorren miCartita como lo hace una persona: crear una carta, decorarla, publicarla, leer el QR descargado y abrir el enlace. Usan Playwright y solo textos inventados.
+
+Hoy solo existen las herramientas que leen el QR y cuidan contra qué dirección se corre. Los guiones de abajo se convierten en pruebas conforme se fusiona cada parte.
+
+## Cómo correrlas
+
+```bash
+cd e2e
+npm ci
+npm run typecheck
+npm run test:support   # no necesita navegador ni servidor
+```
+
+| Variable | Para qué |
+| --- | --- |
+| `E2E_BASE_URL` | Dirección que se prueba: una vista previa o un servidor local. Obligatoria |
+| `VITE_PUBLIC_BASE_URL` | Dirección impresa en los QR. Si falta, es `https://micartita.vercel.app` |
+| `E2E_ADMIN_USERNAME` y `E2E_ADMIN_PASSWORD` | Usuario de prueba que crea cartas en esa vista previa |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Deja pasar las pruebas a una vista previa protegida. En un servidor local no hace falta |
+
+Si falta una variable, las pruebas se detienen y dicen cuál. Como crean y publican cartas, se niegan a correr contra producción, y la vista previa debe tener su propia rama de base de datos.
+
+El QR siempre lleva la dirección de producción, también cuando lo dibuja una vista previa. La prueba comprueba esa dirección y luego abre la misma ruta en la vista previa, que es donde existe la carta.
+
+## Guiones
+
+### 1. De la carta en blanco a la carta leída
+
+En un celular de 390 px, con el usuario de prueba.
+
+1. Crear una carta, elegir «Flores prensadas» y escribir el texto.
+2. Agregar un sticker y una foto a mano.
+3. Tocar «Decórala por mí». Lo puesto a mano sigue en su lugar.
+4. Recargar la página. El borrador conserva el texto y los adornos.
+5. Publicar con clave. Antes de hacerlo, la página avisa que ya no se podrá cambiar.
+6. Descargar el QR en PNG y en SVG. Los dos se leen y llevan el mismo enlace de producción.
+7. Abrir el enlace en otro navegador, sin sesión. La página pide la clave y no muestra nada de la carta.
+8. Escribir una clave incorrecta. Aparece el error y la carta sigue cerrada.
+9. Escribir la clave correcta y abrir el sobre. Se ven el texto y la foto.
+
+### 2. La demo
+
+Sin sesión, a 390 px y a 1280 px.
+
+1. Abrir `/demo`. Se ven el título, la carta de ejemplo y el botón «Pruébala» sin desplazarse.
+2. Abrir el sobre y leer la carta.
+3. Tocar «Pruébala». El aviso de que nada se guarda está a la vista.
+4. Escribir, decorar y publicar. El QR de muestra se lee y lleva a `/demo`.
+5. Durante todo el recorrido, la página no envía nada al API ni escribe en el almacenamiento del navegador.
+6. Recargar. La carta de prueba ya no está.
+
+### 3. Seguridad
+
+| Qué se intenta | Qué debe pasar |
+| --- | --- |
+| Crear, guardar, publicar, listar o subir una foto sin sesión | El API lo rechaza y no cambia nada |
+| Lo mismo con sesión, pero sin el token CSRF | El API lo rechaza |
+| Leer un borrador, o un enlace que no existe | La misma respuesta en los dos casos, para no revelar qué existe |
+| Cambiar una carta publicada | El API lo rechaza y la carta queda igual |
+| Pedir la foto de una carta con clave antes de escribirla | El API la niega |
+| Pedir la foto de una carta con el enlace de otra | El API responde que no existe |
+| Buscar la dirección de Vercel Blob en las respuestas públicas | No aparece |
+| Fallar la clave hasta el límite y luego escribir la correcta | El API sigue bloqueado hasta que pasa el tiempo |
+| Escribir HTML como texto de la carta | Se ve tal cual, no se ejecuta |
+| Revisar los encabezados de las respuestas públicas | Llevan `X-Robots-Tag: noindex` y `Cache-Control: private` |
+
+Los registros se revisan aparte. Cada corrida usa una frase y una clave inventadas y únicas; al terminar se buscan en los registros de la vista previa y no deben aparecer.
+
+## Dependencias
+
+Viven aquí y no en `frontend/`, así que no llegan a la página.
+
+| Paquete | Para qué | Alternativa |
+| --- | --- | --- |
+| `@playwright/test` | Maneja el navegador y corre las pruebas | Cypress: no abre dos sesiones separadas en una misma prueba con la misma facilidad |
+| `jsqr` | Lee el QR descargado. Es el mismo lector que pide el plan | ZXing, más pesado |
+| `pngjs` | Abre el PNG para dárselo a `jsqr` | sharp, que instala binarios por sistema |
+| `typescript` y los tipos | Revisan el código de las pruebas | Escribirlas en JavaScript, sin esa revisión |
