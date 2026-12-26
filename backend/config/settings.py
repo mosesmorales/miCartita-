@@ -38,6 +38,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.middleware.api_headers",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -78,6 +79,11 @@ else:
         }
     }
 
+# DATABASE_URL is the pooled address of Neon. Its pool hands each transaction whichever
+# connection is free, and a cursor kept on the server would be lost along the way.
+for database in DATABASES.values():
+    database["DISABLE_SERVER_SIDE_CURSORS"] = True
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
@@ -99,6 +105,22 @@ USE_TZ = True
 # With STATIC_ROOT set, Vercel runs collectstatic by itself and serves the files from its CDN.
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Vercel creates these variables when it connects the Blob store. On Vercel there is no
+# fallback either: without them, uploading a photo fails with a clear message.
+USE_VERCEL_BLOB = (
+    ON_VERCEL or "BLOB_STORE_ID" in os.environ or "BLOB_READ_WRITE_TOKEN" in os.environ
+)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "photos": {"BACKEND": "apps.photos.storage.VercelBlobStorage"}
+    if USE_VERCEL_BLOB
+    else {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": BASE_DIR / "local-photos"},
+    },
+}
 
 if ON_VERCEL:
     # Vercel ends TLS before Django. Without this header Django believes that every
