@@ -1,3 +1,5 @@
+// @vitest-environment node
+// The forms and files of jsdom can't travel in the Request of Node, so here all of them are Node's.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { exampleLetters } from '@/shared/contracts'
@@ -9,7 +11,9 @@ const id = '8ecaec2f-0fb9-4bc6-8f5b-c0a35f7761dc'
 const letter = exampleLetters[0]!
 const respond = vi.fn<(request: Request) => Promise<Response>>()
 
-// The client keeps the fetch that it finds when it loads.
+// What the client reads from the page. It keeps the fetch that it finds when it loads.
+vi.stubGlobal('window', { location: { origin: 'http://localhost' } })
+vi.stubGlobal('document', { cookie: '' })
 vi.stubGlobal('fetch', respond)
 const { createApiStorage } = await import('./api-storage')
 
@@ -37,12 +41,9 @@ describe('API storage', () => {
   })
 
   it('sends the photo as a form', async () => {
-    // The form and the files of jsdom can't travel in the Request of Node. These can.
-    const empty = await new Response(new URLSearchParams()).formData()
-    vi.stubGlobal('FormData', empty.constructor)
     respond.mockResolvedValue(Response.json({ id: 'photo-id' }, { status: 201 }))
 
-    const photo = await new Response('made-up', { headers: { 'content-type': 'image/webp' } }).blob()
+    const photo = new Blob(['made-up'], { type: 'image/webp' })
     expect(await storage.uploadPhoto(id, photo)).toBe('photo-id')
 
     const sent = await respond.mock.calls[0]![0].formData()
