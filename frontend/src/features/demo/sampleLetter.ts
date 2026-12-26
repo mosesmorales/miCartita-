@@ -28,7 +28,7 @@ export const sampleLetter: Letter = {
     {
       type: 'text',
       text: 'Te quiere,\nNico',
-      x: 0.7, y: 0.583, width: 0.4, height: 0.09, rotation: 0,
+      x: 0.7, y: 0.584, width: 0.4, height: 0.094, rotation: 0,
       fontSize: 0.078, align: 'center',
     },
     {
@@ -56,6 +56,12 @@ export const sampleLetter: Letter = {
       x: 0.87, y: 0.752, width: 0.15, height: 0.068, rotation: 12,
     },
   ],
+}
+
+/** What the demo editor opens with: the same words, waiting to be decorated. */
+export const starterLetter: Letter = {
+  ...sampleLetter,
+  elements: sampleLetter.elements.filter((element) => element.type === 'text'),
 }
 
 /** Does for this letter what the photo routes of the API do for the real ones. */
