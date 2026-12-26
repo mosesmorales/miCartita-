@@ -7,13 +7,14 @@ dependencies = [
     "dj-database-url>=3.1,<4",
     "django>=5.2.20,<5.3",
     "django-ninja>=1.8,<2",
+    "jsonschema>=4.26,<5",
     "psycopg[binary]>=3.3,<4",
+    "vercel-blob>=0.6.6,<0.7",
 ]
 
 [dependency-groups]
 dev = [
     "import-linter>=2.17",
-    "jsonschema>=4.26",
     "pytest>=9.1",
     "pytest-django>=4.14",
     "ruff>=0.17",
@@ -36,7 +37,7 @@ select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "SIM", "PTH", "RUF"]
 
 # The module rules of CLAUDE.md. `uv run lint-imports` checks them.
 [tool.importlinter]
-root_packages = ["apps", "config", "contracts"]
+root_packages = ["apps", "config", "contracts", "shared"]
 
 [[tool.importlinter.contracts]]
 name = "api.py only receives and answers: it never touches the models"
@@ -61,5 +62,11 @@ unmatched_ignored_imports_alerting = "none"
 [[tool.importlinter.contracts]]
 name = "Apps and contracts never import the project configuration"
 type = "forbidden"
-source_modules = ["apps", "contracts"]
+source_modules = ["apps", "contracts", "shared"]
 forbidden_modules = ["config"]
+
+[[tool.importlinter.contracts]]
+name = "What everyone shares never imports an app"
+type = "forbidden"
+source_modules = ["contracts", "shared"]
+forbidden_modules = ["apps"]

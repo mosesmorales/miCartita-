@@ -1,1 +1,93 @@
 """Everything that writes. This is also the only module that other apps may import."""
+
+import secrets
+from uuid import UUID
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.access import services as access
+from apps.photos import services as photos
+from shared.errors import Problem
+
+from . import selectors
+from .content import problems_in
+from .errors import AlreadyPublished, InvalidLetter, LetterLocked
+from .models import Letter
+
+
+def create_draft(owner, content: dict) -> Letter:
+    _check(content)
+    return Letter.objects.create(owner=owner, content=content)
+
+
+@transaction.atomic
+def save_draft(owner, letter_id: UUID, content: dict) -> Letter:
+    letter = _lock_draft(owner, letter_id)
+    _check(content, letter)
+    letter.content = content
+    letter.save(update_fields=["content", "updated_at"])
+    return letter
+
+
+@transaction.atomic
+def publish(owner, letter_id: UUID, *, password: str = "", password_hint: str = "") -> Letter:
+    """Freezes the letter and creates its link. There is no way back."""
+    letter = _lock_draft(owner, letter_id)
+    _check(letter.content, letter)
+    if not letter.content["elements"]:
+        raise InvalidLetter(problems=[Problem("elements", "La carta está vacía.")])
+    if password_hint and not password:
+        # Whoever writes a hint wants a password, and it cannot be added later.
+        raise InvalidLetter(problems=[Problem("password", "Escribiste una pista sin clave.")])
+
+    letter.password_hash = access.hash_password(password) if password else ""
+    letter.password_hint = password_hint
+    letter.slug = secrets.token_urlsafe(9)
+    letter.status = Letter.Status.PUBLISHED
+    letter.published_at = timezone.now()
+    letter.save()
+    return letter
+
+
+def draft_of(owner, letter_id: UUID) -> Letter:
+    return _require_draft(selectors.letter_of(owner, letter_id))
+
+
+def is_open(letter: Letter, permit: str | None) -> bool:
+    return not letter.has_password or access.permit_opens(permit, letter.id)
+
+
+def open_letter(slug: str, permit: str | None) -> Letter:
+    """The published letter, only for whoever may read it."""
+    letter = selectors.published_letter(slug)
+    if not is_open(letter, permit):
+        raise LetterLocked
+    return letter
+
+
+def unlock(slug: str, password: str) -> tuple[Letter, str]:
+    """The published letter and a permit to keep reading it."""
+    letter = selectors.published_letter(slug)
+    if letter.has_password:
+        access.check_password(letter.id, password, letter.password_hash)
+    return letter, access.issue_permit(letter.id)
+
+
+def _lock_draft(owner, letter_id: UUID) -> Letter:
+    """Holds the row until the end of the transaction, so that saving and publishing the same
+    letter at the same time cannot change what was published."""
+    letters = selectors.letters_of(owner).select_for_update()
+    return _require_draft(selectors.get_letter(letters, id=letter_id))
+
+
+def _require_draft(letter: Letter) -> Letter:
+    if letter.is_published:
+        raise AlreadyPublished
+    return letter
+
+
+def _check(content: dict, letter: Letter | None = None) -> None:
+    problems = problems_in(content, photos.photo_ids_of(letter.id) if letter else ())
+    if problems:
+        raise InvalidLetter(problems=problems)
