@@ -51,10 +51,10 @@ def test_an_address_with_a_null_character_is_a_letter_that_does_not_exist(visito
     assert visitor.post(f"{letter}/unlock", {"password": PASSWORD}).status_code == 404
 
 
-def test_a_locked_letter_only_shows_its_theme_and_its_hint(visitor, locked):
+def test_a_locked_letter_only_shows_its_theme_and_its_hint(visitor, locked, content):
     assert visitor.get(locked).json() == {
         "access": "locked",
-        "theme": {"id": "flores-prensadas", "version": 1},
+        "theme": content["theme"],
         "passwordHint": "La flor del recetario",
     }
 

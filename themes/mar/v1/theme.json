@@ -1,0 +1,21 @@
+{
+  "id": "mar",
+  "version": 1,
+  "name": "Brisa de mar",
+  "paper": { "color": "#E3F3F6", "texture": "olas.svg" },
+  "ink": "#163B57",
+  "accent": "#C24A33",
+  "font": "Kalam",
+  "stickers": [
+    "concha", "barquito", "faro", "ballena",
+    "botella", "estrella-mar", "ancla", "tortuga"
+  ],
+  "tape": "washi-marinero",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "concha",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}

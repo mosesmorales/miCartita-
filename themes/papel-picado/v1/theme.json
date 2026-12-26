@@ -1,0 +1,21 @@
+{
+  "id": "papel-picado",
+  "version": 1,
+  "name": "Papel picado",
+  "paper": { "color": "#FFF6D6", "texture": "serpentinas.svg" },
+  "ink": "#3B2A6B",
+  "accent": "#B8286F",
+  "font": "Mali",
+  "stickers": [
+    "pastel", "panquecito", "globos", "pinata",
+    "banderines", "gorrito", "helado", "confeti"
+  ],
+  "tape": "washi-papel-picado",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "pastel",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}
