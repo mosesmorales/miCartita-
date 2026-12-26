@@ -98,7 +98,8 @@ export interface paths {
         put?: never;
         /**
          * Upload Photo
-         * @description Uploads a WebP, JPEG or PNG of up to 4 MB for a draft. The id is the photoId to use in it.
+         * @description Uploads a WebP, JPEG or PNG for a draft, of up to 1.5 MB, or 4 MB for the
+         *     administrator. The id is the photoId to use in it.
          */
         post: operations["uploadPhoto"];
         delete?: never;

@@ -48,14 +48,18 @@ def test_other_files_are_rejected_even_if_they_are_called_webp(api, draft, file)
     assert response.json()["code"] == "photo_type_not_allowed"
 
 
-def test_a_photo_can_weigh_4_mb_and_not_one_byte_more(api, draft, webp):
-    limit = 4 * 1024 * 1024
+@pytest.mark.parametrize(("is_staff", "megabytes"), [(True, 4), (False, 1.5)])
+def test_a_photo_can_weigh_up_to_its_limit(api, owner, draft, webp, is_staff, megabytes):
+    owner.is_staff = owner.is_superuser = is_staff
+    owner.save()
+    limit = int(megabytes * 1024 * 1024)
     exact = webp + b"\0" * (limit - len(webp))
 
     assert api.upload(draft["id"], exact).status_code == 201
     too_large = api.upload(draft["id"], exact + b"\0")
     assert too_large.status_code == 413
     assert too_large.json()["code"] == "photo_too_large"
+    assert too_large.json()["detail"] == f"La foto pesa más de {megabytes} MB."
 
 
 def test_nobody_reaches_the_photos_of_someone_else(stranger_api, draft, photo, webp):

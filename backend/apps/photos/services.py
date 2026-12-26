@@ -16,17 +16,20 @@ from .models import Photo
 # Vercel rejects requests over 4.5 MB, and the form that carries the photo also takes some space.
 MAX_BYTES = 4 * 1024 * 1024
 
-# Anyone can have an account, and the free plan of Vercel Blob holds 1 GB and takes 2,000 uploads
-# a month. Past that it closes the store for 30 days, and every letter would lose its photos. So
-# the accounts of the site stop earlier, and the rest is left for the administrator.
+# Anyone can have an account, and the free plan of Vercel Blob holds 1 GB, and takes 2,000 uploads
+# and delivers 10 GB a month. Past that it closes the store for 30 days, and every letter would lose
+# its photos. So the accounts of the site stop earlier, and the rest is left for the administrator.
+# The editor shrinks every photo to MAX_ACCOUNT_BYTES: see shrink-photo.ts.
+MAX_ACCOUNT_BYTES = 1536 * 1024
 MAX_PHOTOS = 60
 MAX_STORE_BYTES = 750 * 1024 * 1024
 MAX_MONTHLY_UPLOADS = 1500
 
 
 def add_photo(owner, letter_id: UUID, file: File) -> Photo:
-    if file.size > MAX_BYTES:
-        raise PhotoTooLarge
+    limit = MAX_BYTES if owner.is_staff else MAX_ACCOUNT_BYTES
+    if file.size > limit:
+        raise PhotoTooLarge(f"La foto pesa más de {limit / 1024**2:g} MB.")
     content_type, extension = _detect_type(file)
     if not owner.is_staff:
         _check_room(owner, file.size)

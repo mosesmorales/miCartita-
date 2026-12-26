@@ -10,7 +10,7 @@ class PhotoNotFound(AppError):
 class PhotoTooLarge(AppError):
     status = 413
     code = "photo_too_large"
-    message = "La foto pesa más de 4 MB."
+    message = "La foto pesa demasiado."
 
 
 class PhotoTypeNotAllowed(AppError):

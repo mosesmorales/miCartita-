@@ -1,6 +1,6 @@
 export const MAX_SIDE = 1600
-/** The API takes up to 4 MB. */
-export const MAX_BYTES = 4 * 1024 * 1024
+/** What the API takes from any account: MAX_ACCOUNT_BYTES in the photos app. */
+export const MAX_BYTES = 1.5 * 1024 * 1024
 
 const QUALITIES = [0.82, 0.7, 0.55] as const
 

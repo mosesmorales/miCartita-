@@ -12,27 +12,47 @@ from shared.errors import Problem
 from shared.text import is_storable
 
 from . import selectors
-from .content import NOT_STORABLE, problems_in
-from .errors import AlreadyPublished, InvalidLetter, LetterLocked, TooManyLetters
-from .models import Letter
+from .content import NOT_STORABLE, beginning_of, problems_in, size_of
+from .errors import (
+    AlreadyPublished,
+    InvalidLetter,
+    LetterLocked,
+    LetterStoreFull,
+    LetterTooLarge,
+    TooManyLetters,
+)
+from .models import EXCERPT_LENGTH, Letter
 
-# Anyone can have an account, and the database of the free plan is small.
+# Anyone can have an account, and the free plan of Neon holds 1 GB and sends 5 GB a month. Past the
+# first one nobody can save, and past the second one the database stops until the next month. So the
+# accounts of the site stop earlier, and the rest is left for the administrator. A long letter with
+# many stickers takes about 10 KB.
 MAX_LETTERS = 200
+MAX_LETTER_BYTES = 64 * 1024
+MAX_STORE_BYTES = 256 * 1024 * 1024
 
 
 def create_draft(owner, content: dict) -> Letter:
     _check(content)
-    if not owner.is_staff and selectors.letters_of(owner).count() >= MAX_LETTERS:
-        raise TooManyLetters
-    return Letter.objects.create(owner=owner, content=content)
+    letter = Letter(owner=owner)
+    _write(letter, content)
+    if not owner.is_staff:
+        if selectors.letters_of(owner).count() >= MAX_LETTERS:
+            raise TooManyLetters
+        _check_room(letter.size)
+    letter.save()
+    return letter
 
 
 @transaction.atomic
 def save_draft(owner, letter_id: UUID, content: dict) -> Letter:
     letter = _lock_draft(owner, letter_id)
     _check(content, letter)
-    letter.content = content
-    letter.save(update_fields=["content", "updated_at"])
+    replaced = letter.size
+    _write(letter, content)
+    if not owner.is_staff:
+        _check_room(letter.size, replaced)
+    letter.save(update_fields=["content", "excerpt", "size", "updated_at"])
     return letter
 
 
@@ -93,6 +113,20 @@ def _require_draft(letter: Letter) -> Letter:
     if letter.is_published:
         raise AlreadyPublished
     return letter
+
+
+def _write(letter: Letter, content: dict) -> None:
+    letter.content = content
+    letter.excerpt = beginning_of(content, EXCERPT_LENGTH)
+    letter.size = size_of(content)
+
+
+def _check_room(size: int, replaced: int = 0) -> None:
+    """`replaced` is what the letter took until now. With the store full, it can still shrink."""
+    if size > MAX_LETTER_BYTES:
+        raise LetterTooLarge
+    if size > replaced and selectors.bytes_in_store() + size - replaced > MAX_STORE_BYTES:
+        raise LetterStoreFull
 
 
 def _check(content: dict, letter: Letter | None = None) -> None:

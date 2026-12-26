@@ -1,8 +1,11 @@
 """Creating, saving, listing, reading and publishing my own letters."""
 
+import copy
 import re
 
 import pytest
+
+from apps.letters import selectors
 
 
 def test_a_draft_is_created_and_read_back(api, content):
@@ -107,6 +110,18 @@ def test_a_letter_is_not_published_with_a_password_that_was_not_meant(api, draft
     assert api.get(f"/api/letters/{draft['id']}").json()["status"] == "draft"
 
 
+def test_the_list_says_the_same_without_reading_the_letters(api, owner, draft, publish):
+    publish(password="margarita")
+    letter = api.get(f"/api/letters/{draft['id']}").json()
+
+    (summary,) = api.get("/api/letters").json()
+
+    assert summary == {name: letter[name] for name in summary}
+    assert summary["hasPassword"] is True
+    assert letter.keys() - summary.keys() == {"content", "passwordHint"}
+    assert "content" not in selectors.summaries_of(owner).get()
+
+
 def test_an_account_of_the_site_has_a_limit_of_letters(api, content, monkeypatch, owner):
     monkeypatch.setattr("apps.letters.services.MAX_LETTERS", 1)
     assert [api.post("/api/letters", {"content": content}).status_code for _ in range(2)] == [
@@ -120,3 +135,51 @@ def test_an_account_of_the_site_has_a_limit_of_letters(api, content, monkeypatch
 
     assert refused.status_code == 422
     assert refused.json()["code"] == "limit_reached"
+
+
+def test_a_letter_of_an_account_weighs_64_kb_at_most(api, draft, content, owner):
+    text = next(element for element in content["elements"] if element["type"] == "text")
+    content["elements"] = [{**text, "text": "🌼" * 5000} for _ in range(3)]
+    fits = copy.deepcopy(content)
+    content["elements"] *= 2
+    url = f"/api/letters/{draft['id']}"
+    # The administrator has no limit.
+    assert api.patch(url, {"content": content}).status_code == 200
+
+    owner.is_staff = owner.is_superuser = False
+    owner.save()
+
+    for refused in (
+        api.post("/api/letters", {"content": content}),
+        api.patch(url, {"content": content}),
+    ):
+        assert refused.status_code == 422
+        assert refused.json()["code"] == "invalid_letter"
+    assert api.post("/api/letters", {"content": fits}).status_code == 201
+    assert api.patch(url, {"content": fits}).status_code == 200
+
+
+def test_the_accounts_of_the_site_cannot_fill_the_database(api, draft, content, monkeypatch, owner):
+    url = f"/api/letters/{draft['id']}"
+    monkeypatch.setattr("apps.letters.services.MAX_STORE_BYTES", owner.letters.get().size)
+    owner.is_staff = owner.is_superuser = False
+    owner.save()
+    longer = copy.deepcopy(content)
+    longer["elements"][0]["text"] += " ¡Hola!"
+
+    for refused in (
+        api.post("/api/letters", {"content": content}),
+        api.patch(url, {"content": longer}),
+    ):
+        assert refused.status_code == 422
+        assert refused.json()["code"] == "limit_reached"
+
+    # What does not take more room can still be saved.
+    assert api.patch(url, {"content": content}).status_code == 200
+    content["elements"].pop()
+    assert api.patch(url, {"content": content}).status_code == 200
+
+    # The administrator still has room.
+    owner.is_staff = True
+    owner.save()
+    assert api.patch(url, {"content": longer}).status_code == 200
