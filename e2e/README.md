@@ -2,8 +2,6 @@
 
 Recorren miCartita como lo hace una persona: crear una carta, decorarla, publicarla, leer el QR descargado y abrir el enlace. Usan Playwright y solo textos inventados.
 
-Hoy existen los guiones 2 y 3, y las herramientas que leen el QR. El guion 1 se convierte en prueba cuando esté la página del QR.
-
 ## Cómo correrlas
 
 ```bash
@@ -33,27 +31,27 @@ En tu computadora, SQLite atiende una escritura a la vez y se queja si llegan va
 
 ### 1. De la carta en blanco a la carta leída
 
-En un celular de 390 px, con el usuario de prueba.
+En un celular de 390 px y en una laptop de 1280 px, con el usuario de prueba. Está en `tests/pages/letter.spec.ts`.
 
 1. Crear una carta, elegir «Flores prensadas» y escribir el texto.
-2. Agregar un sticker y una foto a mano.
+2. Agregar un sticker y una foto a mano. La foto trae la ubicación donde se tomó, como las de un celular.
 3. Tocar «Decórala por mí». Lo puesto a mano sigue en su lugar.
-4. Recargar la página. El borrador conserva el texto y los adornos.
+4. Recargar la página. El borrador conserva cada elemento en su lugar.
 5. Publicar con clave. Antes de hacerlo, la página avisa que ya no se podrá cambiar.
 6. Descargar el QR en PNG y en SVG. Los dos se leen y llevan el mismo enlace de producción.
 7. Abrir el enlace en otro navegador, sin sesión. La página pide la clave y no muestra nada de la carta.
 8. Escribir una clave incorrecta. Aparece el error y la carta sigue cerrada.
-9. Escribir la clave correcta y abrir el sobre. Se ven el texto y la foto.
+9. Escribir la clave correcta. Se ven el texto y la foto, y la foto ya no dice dónde se tomó.
 
 ### 2. La demo
 
-Sin sesión, a 390 px y a 1280 px.
+Sin sesión, en los mismos dos tamaños. Está en `tests/pages/demo.spec.ts`.
 
 1. Abrir `/demo`. Se ven el título, la carta de ejemplo y el botón «Pruébala» sin desplazarse.
 2. Abrir el sobre y leer la carta.
 3. Tocar «Pruébala». El aviso de que nada se guarda está a la vista.
 4. Escribir, decorar y publicar. El QR de muestra se lee y lleva a `/demo`.
-5. Durante todo el recorrido, la página no envía nada al API ni escribe en el almacenamiento del navegador.
+5. Durante todo el recorrido, la página no envía nada al API ni guarda la carta en el navegador.
 6. Recargar. La carta de prueba ya no está.
 
 ### 3. Seguridad
@@ -72,7 +70,7 @@ Sin sesión, a 390 px y a 1280 px.
 | Escribir HTML como texto de la carta | Se ve tal cual, no se ejecuta |
 | Revisar los encabezados de las respuestas públicas | Llevan `X-Robots-Tag: noindex` y `Cache-Control: private` |
 
-El HTML se prueba en la página y lo demás en `tests/api/security.spec.ts`.
+Está en `tests/api/security.spec.ts`, menos lo del HTML, que se prueba en el guion 1.
 
 Los registros se revisan aparte. Todos los textos y claves de estas pruebas llevan la marca `canario-e2e`. Al terminar se busca en los registros de la vista previa y no debe aparecer.
 
