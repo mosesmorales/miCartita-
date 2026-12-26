@@ -7,9 +7,13 @@
     },
     "api": {
       "root": "backend/",
-      "entrypoint": "config.wsgi:application"
+      "entrypoint": "config.wsgi:application",
+      "buildCommand": "./scripts/migrate.sh"
     }
   },
+  "headers": [
+    { "source": "/c/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/admin", "destination": { "service": "api" } },
