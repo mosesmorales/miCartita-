@@ -25,6 +25,12 @@ class Letter(models.Model):
     slug = models.CharField("enlace", max_length=16, unique=True, null=True, editable=False)  # noqa: DJ001
     # A document of contracts/letter.schema.json. It carries the id and the version of its theme.
     content = models.JSONField("carta")
+    # Taken from the content on every save, so that nothing has to read whole letters to list them
+    # or to know how much they take.
+    excerpt = models.CharField(
+        "así empieza", max_length=EXCERPT_LENGTH, blank=True, editable=False, db_default=""
+    )
+    size = models.PositiveIntegerField("peso", default=0, db_default=0, editable=False)
     password_hash = models.CharField(max_length=128, blank=True, editable=False)
     password_hint = models.CharField("pista", max_length=120, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
@@ -58,9 +64,3 @@ class Letter(models.Model):
     @property
     def has_password(self) -> bool:
         return bool(self.password_hash)
-
-    @property
-    def excerpt(self) -> str:
-        """How the letter begins, to recognize it in a list."""
-        texts = (element.get("text", "") for element in self.content["elements"])
-        return " ".join(" ".join(texts).split())[:EXCERPT_LENGTH]

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { onMounted, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRouter } from 'vue-router'
 
+import { signInPath, useAccount } from '@/features/account'
 import { getTheme } from '@/shared/themes'
 
 import { openProblem } from '../model/save-message'
@@ -11,7 +13,10 @@ import type { LetterSummary } from '../storage/types'
 const letters = shallowRef<LetterSummary[] | null>(null)
 const problem = shallowRef<StorageError | null>(null)
 
-const signInUrl = `/admin/login/?next=${encodeURIComponent('/mis-cartas')}`
+const router = useRouter()
+const store = useAccount()
+const leaving = ref(false)
+const title = computed(() => (store.account?.name ? `Las cartas de ${store.account.name}` : 'Mis cartas'))
 const dates = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' })
 
 async function load() {
@@ -19,10 +24,20 @@ async function load() {
   try {
     letters.value = await listLetters()
   } catch (error) {
-    problem.value = toStorageError(error)
+    const { kind } = (problem.value = toStorageError(error))
+    if (kind === 'signed-out') await router.replace(signInPath())
   }
 }
-onMounted(load)
+onMounted(() => {
+  void load()
+  if (!store.account) void store.load()
+})
+
+async function leave() {
+  leaving.value = true
+  if (await store.signOut()) await router.push({ name: 'home' })
+  leaving.value = false
+}
 
 function pageOf({ id, status }: LetterSummary) {
   return { name: status === 'published' ? 'letter-qr' : 'letter-edit', params: { id } }
@@ -39,19 +54,23 @@ function paperOf({ theme: { id, version } }: LetterSummary) {
 </script>
 
 <template>
-  <main v-if="problem" class="message">
-    <h1>{{ problem.kind === 'signed-out' ? 'Entra para ver tus cartas' : openProblem(problem.kind).title }}</h1>
+  <main v-if="problem && problem.kind !== 'signed-out'" class="message">
+    <h1>{{ openProblem(problem.kind).title }}</h1>
     <p>{{ openProblem(problem.kind).help }}</p>
-    <a v-if="problem.kind === 'signed-out'" class="primary" :href="signInUrl">Entrar</a>
-    <button v-else type="button" class="primary" @click="load">
+    <button type="button" class="primary" @click="load">
       Intentar de nuevo
     </button>
   </main>
 
   <main v-else class="letters">
     <header>
-      <h1>Mis cartas</h1>
-      <RouterLink class="primary" :to="{ name: 'letter-new' }">Nueva carta</RouterLink>
+      <h1>{{ title }}</h1>
+      <div class="actions">
+        <button type="button" class="leave" :disabled="leaving" @click="leave">
+          Salir
+        </button>
+        <RouterLink class="primary" :to="{ name: 'letter-new' }">Nueva carta</RouterLink>
+      </div>
     </header>
 
     <p v-if="letters === null" role="status">
@@ -94,6 +113,24 @@ header {
 .letters h1 {
   margin: 0;
   font: 500 clamp(3rem, 12vw, 4rem) / 1 Caveat, cursive;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.leave {
+  min-height: 3rem;
+  padding: 0 1rem;
+  color: inherit;
+  font: 600 1rem system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 ul {

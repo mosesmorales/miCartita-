@@ -3,13 +3,15 @@ export type StorageErrorKind =
   | 'offline'
   /** The server failed; trying again later may work. */
   | 'unavailable'
-  /** The admin session is missing or has expired. */
+  /** The session is missing or has expired. */
   | 'signed-out'
   /** The letter changed somewhere else since it was loaded. */
   | 'conflict'
   /** The letter is already published, so it can't change. */
   | 'published'
   | 'not-found'
+  /** The account has no room for one more letter or photo. */
+  | 'full'
   /** The server understood the request and refused it. */
   | 'rejected'
 

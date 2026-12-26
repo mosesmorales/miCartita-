@@ -10,13 +10,25 @@ class PhotoNotFound(AppError):
 class PhotoTooLarge(AppError):
     status = 413
     code = "photo_too_large"
-    message = "La foto pesa más de 4 MB."
+    message = "La foto pesa demasiado."
 
 
 class PhotoTypeNotAllowed(AppError):
     status = 415
     code = "photo_type_not_allowed"
     message = "La foto debe ser WebP, JPEG o PNG."
+
+
+class TooManyPhotos(AppError):
+    status = 422
+    code = "limit_reached"
+    message = "Tu cuenta ya tiene todas las fotos que puede guardar."
+
+
+class PhotoStoreFull(AppError):
+    status = 422
+    code = "limit_reached"
+    message = "Por ahora no caben más fotos en miCartita."
 
 
 class PhotosUnavailable(AppError):

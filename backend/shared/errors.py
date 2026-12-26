@@ -7,16 +7,20 @@ from typing import Literal
 ErrorCode = Literal[
     "already_published",
     "csrf_failed",
+    "email_taken",
+    "invalid_account",
     "invalid_letter",
     "invalid_password",
     "invalid_request",
     "letter_locked",
+    "limit_reached",
     "not_found",
     "not_signed_in",
     "photo_too_large",
     "photo_type_not_allowed",
     "photos_unavailable",
     "too_many_attempts",
+    "wrong_credentials",
     "wrong_password",
 ]
 

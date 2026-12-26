@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { paletteOf } from '@/shared/envelope'
 import { getLatestThemes, type ThemeKit } from '@/shared/themes'
 import LetterReveal from './LetterReveal.vue'
 import { readLetter, type OpenLetter, type Reading } from './letters'
 import LockedLetter from './LockedLetter.vue'
 import NoteScreen from './NoteScreen.vue'
 import { usePageColor } from './page-color'
-import { paletteOf } from './palette'
 
 const props = defineProps<{ slug: string }>()
 

@@ -26,7 +26,7 @@ public_router = Router(by_alias=True)
 @router.get("", response={200: list[LetterSummary], **errors(401)}, operation_id="listLetters")
 def list_letters(request):
     """My letters, the last one edited first."""
-    return selectors.letters_of(request.auth)
+    return selectors.summaries_of(request.auth)
 
 
 @router.post(

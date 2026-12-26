@@ -116,7 +116,7 @@ describe('QR page', () => {
     const page = await open(401, { code: 'not_signed_in', detail: 'Inicia sesión.', problems: [] })
 
     expect(page.get('a').attributes('href')).toBe(
-      '/admin/login/?next=%2Fmis-cartas%2F5b0f6f7e-3c1d-4e2a-9a51-0d6c2f1b7a10%2Fqr',
+      '/entrar?next=%2Fmis-cartas%2F5b0f6f7e-3c1d-4e2a-9a51-0d6c2f1b7a10%2Fqr',
     )
   })
 

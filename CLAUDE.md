@@ -54,7 +54,7 @@ backend/
     letters/            cartas
     photos/             fotos
     access/             clave opcional y permiso temporal
-    accounts/           usuario propio (AUTH_USER_MODEL)
+    accounts/           usuario propio (AUTH_USER_MODEL), registro, sesión y límites de intentos
   shared/               errores, esquemas y textos que usan todas las apps
 frontend/src/
   app/                  arranque, inicio y router, que junta solo las rutas de cada feature
@@ -63,7 +63,9 @@ frontend/src/
     contracts/          tipos de carta y tema, y las cartas de ejemplo
     themes/             getTheme(id, version) y getLatestThemes()
     letter-canvas/      el lienzo: el editor y el lector dibujan la carta con él
-  features/             reader, editor, decorate, qr, demo
+    envelope/           el sobre y su sello: el lector, la portada y las cuentas
+    text/               frases que usan varias páginas
+  features/             landing, account, reader, editor, decorate, qr, demo
 scripts/                sync-contracts.sh
 ```
 
@@ -79,6 +81,16 @@ import-linter y ESLint las revisan, y CI falla si alguna se rompe.
 - Cada carpeta de `features/` expone un `index.ts` con sus `routes`. Lo demás es interno: ni
   otra feature ni `app/` lo importan.
 - `shared/` no importa nada de `features/` ni de `app/`.
+
+## Cuentas
+
+- El registro es abierto. Una cuenta nueva ve solo sus cartas y nunca entra a `/admin/`.
+- Los topes de cartas, de fotos y de intentos están arriba en el `services.py` de cada app. Los de
+  cartas y fotos no aplican a quien entra a `/admin/`.
+- Una página que necesita sesión manda a `signInPath(ruta)`, que regresa a la misma página.
+- Lo que el editor guarda en el navegador lleva el correo de su cuenta, para que dos personas
+  puedan usar el mismo celular.
+- Todavía no hay correos: una contraseña olvidada se cambia en `/admin/`.
 
 ## Contratos y temas
 

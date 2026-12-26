@@ -1,5 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch'
-import type { paths } from './schema.generated'
+import type { components, paths } from './schema.generated'
+
+export type ApiError = components['schemas']['ApiError']
 
 // Django accepts a write only when this header repeats the value of its cookie.
 const csrf: Middleware = {

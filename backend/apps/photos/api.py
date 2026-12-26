@@ -35,7 +35,8 @@ class PhotoOut(ApiSchema):
     operation_id="uploadPhoto",
 )
 def upload_photo(request, letterId: Form[UUID], file: File[UploadedFile]):
-    """Uploads a WebP, JPEG or PNG of up to 4 MB for a draft. The id is the photoId to use in it."""
+    """Uploads a WebP, JPEG or PNG for a draft, of up to 1.5 MB, or 4 MB for the
+    administrator. The id is the photoId to use in it."""
     letter = letters.draft_of(request.auth, letterId)
     return Status(201, services.add_photo(request.auth, letter.id, file))
 

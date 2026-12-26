@@ -6,9 +6,10 @@ from django.conf import settings
 from django.middleware.csrf import get_token
 from ninja import NinjaAPI, Schema
 from ninja.errors import HttpError, ValidationError
-from ninja.security import SessionAuthIsStaff
+from ninja.security import APIKeyCookie, SessionAuth
 
 import contracts
+from apps.accounts.api import router as accounts
 from apps.letters.api import public_router as public_letters
 from apps.letters.api import router as letters
 from apps.photos.api import public_router as public_photos
@@ -24,8 +25,9 @@ class MiCartitaAPI(NinjaAPI):
         return schema
 
 
-class AdminSession(SessionAuthIsStaff):
-    """The session of the Django admin. Writing also needs the CSRF header."""
+class AccountSession(SessionAuth):
+    """Anyone with an account. Each route only reaches what belongs to `request.auth`. Writing
+    also needs the CSRF header."""
 
     def authenticate(self, request, key):
         user = super().authenticate(request, key)
@@ -34,14 +36,25 @@ class AdminSession(SessionAuthIsStaff):
         return user
 
 
+class SameSite(APIKeyCookie):
+    """Lets anyone in, but writing needs the CSRF header. Without it, another site could sign
+    someone in to an account that is not theirs, and read there what they write."""
+
+    param_name = settings.CSRF_COOKIE_NAME
+
+    def authenticate(self, request, key):
+        return True
+
+
 api = MiCartitaAPI(
     title="miCartita",
     version="1.0.0",
     # The interactive docs are for local work. The published copy is contracts/openapi.json.
     openapi_url="/openapi.json" if settings.DEBUG else None,
 )
-api.add_router("/letters", letters, auth=AdminSession(), tags=["letters"])
-api.add_router("/photos", photos, auth=AdminSession(), tags=["photos"])
+api.add_router("/letters", letters, auth=AccountSession(), tags=["letters"])
+api.add_router("/photos", photos, auth=AccountSession(), tags=["photos"])
+api.add_router("", accounts, auth=SameSite(), tags=["accounts"])
 api.add_router("/public/letters", public_letters, tags=["public"])
 api.add_router("/public/letters", public_photos, tags=["public"])
 

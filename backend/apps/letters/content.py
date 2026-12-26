@@ -1,5 +1,6 @@
 """Checks a letter against contracts/letter.schema.json and against the theme that it uses."""
 
+import json
 import math
 from collections.abc import Iterable, Iterator
 from functools import cache
@@ -42,6 +43,17 @@ def problems_in(content: object, photo_ids: Iterable[str] = ()) -> list[Problem]
         or list(_unsafe_values(content))
         or list(_unknown_references(content, set(photo_ids)))
     )
+
+
+def beginning_of(content: dict, length: int) -> str:
+    """How the letter begins, to recognize it in a list."""
+    texts = (element.get("text", "") for element in content["elements"])
+    return " ".join(" ".join(texts).split())[:length]
+
+
+def size_of(content: dict) -> int:
+    """In bytes. An emoji takes four, and a letter may have many."""
+    return len(json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode())
 
 
 @cache

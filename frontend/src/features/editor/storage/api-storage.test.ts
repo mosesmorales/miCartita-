@@ -22,7 +22,7 @@ describe('API storage', () => {
 
   beforeEach(() => {
     respond.mockReset()
-    storage = createApiStorage()
+    storage = createApiStorage('ana@example.com')
   })
 
   it('opens a published letter with its address', async () => {
@@ -72,6 +72,12 @@ describe('API storage', () => {
     respond.mockResolvedValue(Response.json({ code: 'made-up' }, { status }))
 
     await expect(storage.save(id, letter)).rejects.toMatchObject({ kind })
+  })
+
+  it('tells when the account has no room left', async () => {
+    respond.mockResolvedValue(Response.json({ code: 'limit_reached' }, { status: 422 }))
+
+    await expect(storage.save(id, letter)).rejects.toMatchObject({ kind: 'full' })
   })
 
   it('knows that there is no connection', async () => {
