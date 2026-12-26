@@ -11,6 +11,8 @@ export default defineConfig({
   reporter: isCi ? [['github'], ['list']] : 'list',
   use: {
     baseURL: readTarget().testedOrigin,
+    // A button that is missing should fail soon, and say which one.
+    actionTimeout: 8_000,
     locale: 'es-MX',
     timezoneId: 'America/Mexico_City',
   },

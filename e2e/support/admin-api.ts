@@ -78,9 +78,13 @@ export class AdminApi {
     return expectJson(response, 201)
   }
 
+  tryPublish(id: string, data: { password?: string; passwordHint?: string }) {
+    return this.http.post(`/api/letters/${id}/publish`, { data })
+  }
+
   /** Publishes a letter and returns its slug. */
   async publish(id: string, password?: string): Promise<string> {
-    const response = await this.http.post(`/api/letters/${id}/publish`, { data: { password } })
+    const response = await this.tryPublish(id, { password })
     const { slug } = await expectJson<LetterSummary>(response, 200)
     expect(slug).not.toBeNull()
     return slug!

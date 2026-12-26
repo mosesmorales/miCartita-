@@ -2,7 +2,7 @@
 
 Recorren miCartita como lo hace una persona: crear una carta, decorarla, publicarla, leer el QR descargado y abrir el enlace. Usan Playwright y solo textos inventados.
 
-Hoy existen el guion 3, que prueba la seguridad del API, y las herramientas que leen el QR. Los guiones 1 y 2 se convierten en pruebas cuando estén sus páginas.
+Hoy existen los guiones 2 y 3, y las herramientas que leen el QR. El guion 1 se convierte en prueba cuando esté la página del QR.
 
 ## Cómo correrlas
 
@@ -63,6 +63,7 @@ Sin sesión, a 390 px y a 1280 px.
 | Crear, guardar, publicar, listar o subir una foto sin sesión | El API lo rechaza y no cambia nada |
 | Lo mismo con sesión, pero sin el token CSRF | El API lo rechaza |
 | Leer un borrador, o un enlace que no existe | La misma respuesta en los dos casos, para no revelar qué existe |
+| Mandar caracteres que la base de datos no acepta | Un error normal, nunca un 500 |
 | Cambiar una carta publicada | El API lo rechaza y la carta queda igual |
 | Pedir la foto de una carta con clave antes de escribirla | El API la niega |
 | Pedir la foto de una carta con el enlace de otra | El API responde que no existe |

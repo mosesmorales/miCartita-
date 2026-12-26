@@ -93,6 +93,23 @@ test('a draft looks the same as a letter that does not exist', async ({ request,
   expect(new Set(bodies).size).toBe(1)
 })
 
+test('characters that the database refuses are an ordinary mistake', async ({ request, admin }) => {
+  const halfEmoji = `\ud800${LOG_MARKER}`
+  const missing = await request.get(`/api/public/letters/${MISSING_ID}`)
+  const withNull = await request.get('/api/public/letters/%00abc')
+  expect(withNull.status()).toBe(404)
+  expect(await withNull.text()).toBe(await missing.text())
+
+  const slug = await admin.publishNew({ password: PASSWORD })
+  expect((await unlock(request, '%00abc', PASSWORD)).status()).toBe(404)
+  expect((await unlock(request, slug, halfEmoji)).status()).toBe(403)
+
+  const { id } = await admin.createDraft()
+  expect((await admin.tryPublish(id, { password: halfEmoji })).status()).toBe(422)
+  const passwordHint = `\0${LOG_MARKER}`
+  expect((await admin.tryPublish(id, { password: PASSWORD, passwordHint })).status()).toBe(422)
+})
+
 test('the link of a letter cannot be guessed', async ({ admin }) => {
   const slugs = [await admin.publishNew(), await admin.publishNew()]
 
