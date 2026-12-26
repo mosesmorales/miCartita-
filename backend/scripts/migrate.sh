@@ -34,3 +34,28 @@ user.save()
 "
   echo "The user of the end-to-end tests is ready."
 fi
+
+# The first administrator of the site, with the name and the password that its owner writes in
+# Vercel. Once it exists nothing here touches it, so both variables can be deleted.
+if [ "$VERCEL_ENV" = "production" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+  python manage.py shell --no-imports -c "
+from os import environ
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+
+User = get_user_model()
+if User.objects.filter(is_superuser=True).exists():
+    print('There is already an administrator: nothing to create.')
+else:
+    user = User(username=environ.get('ADMIN_USERNAME', ''), is_staff=True, is_superuser=True)
+    try:
+        validate_password(environ['ADMIN_PASSWORD'], user)
+        user.set_password(environ['ADMIN_PASSWORD'])
+        user.full_clean()
+    except ValidationError as error:
+        raise SystemExit('ADMIN_USERNAME or ADMIN_PASSWORD: ' + ' '.join(error.messages))
+    user.save()
+    print('The administrator is ready.')
+"
+fi
