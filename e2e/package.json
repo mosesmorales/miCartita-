@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "playwright test",
-    "test:support": "playwright test --project=support",
+    "test:support": "playwright test --config playwright.support.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
