@@ -19,6 +19,12 @@ class InvalidLetter(AppError):
     message = "La carta tiene algo que corregir."
 
 
+class TooManyLetters(AppError):
+    status = 422
+    code = "limit_reached"
+    message = "Tu cuenta ya tiene todas las cartas que puede guardar."
+
+
 class LetterLocked(AppError):
     status = 403
     code = "letter_locked"

@@ -13,12 +13,17 @@ from shared.text import is_storable
 
 from . import selectors
 from .content import NOT_STORABLE, problems_in
-from .errors import AlreadyPublished, InvalidLetter, LetterLocked
+from .errors import AlreadyPublished, InvalidLetter, LetterLocked, TooManyLetters
 from .models import Letter
+
+# Anyone can have an account, and the database of the free plan is small.
+MAX_LETTERS = 200
 
 
 def create_draft(owner, content: dict) -> Letter:
     _check(content)
+    if not owner.is_staff and selectors.letters_of(owner).count() >= MAX_LETTERS:
+        raise TooManyLetters
     return Letter.objects.create(owner=owner, content=content)
 
 

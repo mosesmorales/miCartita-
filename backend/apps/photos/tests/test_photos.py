@@ -138,3 +138,24 @@ def test_a_preview_never_deletes_a_real_picture(api, owner, draft, webp, setting
 
     assert not owner.photos.exists()
     assert storages["photos"].exists(f"production/letters/{draft['id']}/{photo['id']}.webp")
+
+
+@pytest.mark.parametrize(
+    ("limit", "value"), [("MAX_PHOTOS", 1), ("MAX_STORE_BYTES", 50), ("MAX_MONTHLY_UPLOADS", 1)]
+)
+def test_the_accounts_of_the_site_cannot_fill_the_store(
+    api, owner, draft, webp, monkeypatch, limit, value
+):
+    monkeypatch.setattr(f"apps.photos.services.{limit}", value)
+    assert api.upload(draft["id"], webp).status_code == 201
+
+    owner.is_staff = owner.is_superuser = False
+    owner.save()
+    refused = api.upload(draft["id"], webp)
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "limit_reached"
+
+    # The administrator still has room.
+    owner.is_staff = True
+    owner.save()
+    assert api.upload(draft["id"], webp).status_code == 201

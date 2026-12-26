@@ -16,6 +16,9 @@ class Photo(models.Model):
     letter = models.ForeignKey("letters.Letter", models.CASCADE, related_name="photos")
     path = models.CharField(max_length=120)
     content_type = models.CharField(max_length=20)
+    # In bytes. The database also knows the default, because while a new version is being
+    # published the previous one keeps saving photos without it.
+    size = models.PositiveIntegerField("peso", default=0, db_default=0)
     created_at = models.DateTimeField("subida", auto_now_add=True)
 
     class Meta:

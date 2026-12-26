@@ -66,7 +66,7 @@
         ],
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       },
@@ -132,7 +132,7 @@
         },
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       }
@@ -200,7 +200,7 @@
         ],
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       },
@@ -297,7 +297,7 @@
         },
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       }
@@ -396,7 +396,7 @@
         },
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       }
@@ -531,7 +531,7 @@
         },
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
           }
         ]
       }
@@ -611,7 +611,209 @@
         ],
         "security": [
           {
-            "AdminSession": []
+            "AccountSession": []
+          }
+        ]
+      }
+    },
+    "/api/session": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Get Session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "description": "Who has signed in, or null. It also leaves the CSRF cookie that every write needs.",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "operationId": "signIn",
+        "summary": "Sign In",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "With a 429, the Retry-After header says how many seconds to wait.",
+        "tags": [
+          "accounts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SameSite": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "signOut",
+        "summary": "Sign Out",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "accounts"
+        ],
+        "security": [
+          {
+            "SameSite": []
+          }
+        ]
+      }
+    },
+    "/api/accounts": {
+      "post": {
+        "operationId": "signUp",
+        "summary": "Sign Up",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates an account and leaves it signed in. In a 422, `problems` names each field.",
+        "tags": [
+          "accounts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SameSite": []
           }
         ]
       }
@@ -964,16 +1166,20 @@
             "enum": [
               "already_published",
               "csrf_failed",
+              "email_taken",
+              "invalid_account",
               "invalid_letter",
               "invalid_password",
               "invalid_request",
               "letter_locked",
+              "limit_reached",
               "not_found",
               "not_signed_in",
               "photo_too_large",
               "photo_type_not_allowed",
               "photos_unavailable",
               "too_many_attempts",
+              "wrong_credentials",
               "wrong_password"
             ],
             "title": "Code",
@@ -1213,6 +1419,95 @@
           "letterId"
         ],
         "title": "PhotoOut",
+        "type": "object"
+      },
+      "Account": {
+        "properties": {
+          "name": {
+            "description": "How the person signs. Empty for users made in the admin.",
+            "title": "Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
+      "Session": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while nobody has signed in."
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "title": "Session",
+        "type": "object"
+      },
+      "SignInIn": {
+        "properties": {
+          "email": {
+            "maxLength": 150,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "SignInIn",
+        "type": "object"
+      },
+      "SignUpIn": {
+        "properties": {
+          "email": {
+            "maxLength": 150,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          },
+          "name": {
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name"
+        ],
+        "title": "SignUpIn",
         "type": "object"
       },
       "LockedLetter": {
@@ -1505,10 +1800,15 @@
       }
     },
     "securitySchemes": {
-      "AdminSession": {
+      "AccountSession": {
         "type": "apiKey",
         "in": "cookie",
         "name": "sessionid"
+      },
+      "SameSite": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "csrftoken"
       }
     }
   },

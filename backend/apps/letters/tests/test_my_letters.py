@@ -105,3 +105,18 @@ def test_a_letter_is_not_published_with_a_password_that_was_not_meant(api, draft
     assert response.status_code == 422
     assert response.json()["code"] == code
     assert api.get(f"/api/letters/{draft['id']}").json()["status"] == "draft"
+
+
+def test_an_account_of_the_site_has_a_limit_of_letters(api, content, monkeypatch, owner):
+    monkeypatch.setattr("apps.letters.services.MAX_LETTERS", 1)
+    assert [api.post("/api/letters", {"content": content}).status_code for _ in range(2)] == [
+        201,
+        201,
+    ]
+
+    owner.is_staff = owner.is_superuser = False
+    owner.save()
+    refused = api.post("/api/letters", {"content": content})
+
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "limit_reached"

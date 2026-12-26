@@ -19,6 +19,18 @@ class PhotoTypeNotAllowed(AppError):
     message = "La foto debe ser WebP, JPEG o PNG."
 
 
+class TooManyPhotos(AppError):
+    status = 422
+    code = "limit_reached"
+    message = "Tu cuenta ya tiene todas las fotos que puede guardar."
+
+
+class PhotoStoreFull(AppError):
+    status = 422
+    code = "limit_reached"
+    message = "Por ahora no caben más fotos en miCartita."
+
+
 class PhotosUnavailable(AppError):
     status = 503
     code = "photos_unavailable"
