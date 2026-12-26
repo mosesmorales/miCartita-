@@ -76,6 +76,13 @@ Está en `tests/api/security.spec.ts`, menos lo del HTML, que se prueba en el gu
 
 Los registros se revisan aparte. Todos los textos y claves de estas pruebas llevan la marca `canario-e2e`. Al terminar se busca en los registros de la vista previa y no debe aparecer.
 
+### 4. Los temas
+
+Sin sesión, solo en la laptop. Está en `tests/pages/themes.spec.ts` y toma los temas de `themes/`, así que uno nuevo se prueba solo.
+
+1. Elegir el papel en `/demo/editor` y publicar.
+2. El QR se lee y conserva su adorno. Si jsQR no puede leerlo decorado, el sitio entrega uno sencillo sin fallar, y eso depende de cómo pinta el navegador: las pruebas de `frontend/` no lo notan.
+
 ## Dependencias
 
 Viven aquí y no en `frontend/`, así que no llegan a la página.
