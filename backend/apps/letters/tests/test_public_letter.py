@@ -62,6 +62,12 @@ def test_the_right_password_opens_the_letter_and_leaves_a_permit(visitor, locked
     assert cookie["max-age"] == 30 * 60
 
 
+def test_over_https_the_permit_never_travels_in_the_clear(visitor, locked):
+    unlocked = visitor.post(f"{locked}/unlock", {"password": PASSWORD}, secure=True)
+
+    assert unlocked.cookies["letter_permit"]["secure"]
+
+
 def test_the_permit_lasts_thirty_minutes(visitor, locked, at):
     visitor.post(f"{locked}/unlock", {"password": PASSWORD})
     # The browser would forget the cookie by itself. This is someone who keeps it.

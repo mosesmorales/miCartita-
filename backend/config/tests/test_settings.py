@@ -12,9 +12,27 @@ print(json.dumps({"debug": s.DEBUG, "hosts": s.ALLOWED_HOSTS, "databases": s.DAT
 """
 
 
-def load_settings(**env):
+FAIL = """
+import logging, django
+logging.basicConfig()  # stands for the handler that Vercel installs before Django starts
+django.setup()
+try:
+    try:
+        raise ValueError("Queri" + "da")
+    except ValueError as error:
+        raise RuntimeError("marga" + "rita") from error
+except RuntimeError:
+    logging.getLogger("django.request").exception("Internal Server Error: /api/letters")
+"""
+
+
+def load_settings(script=SHOW, **env):
     return subprocess.run(
-        [sys.executable, "-c", SHOW], cwd=settings.BASE_DIR, env=env, capture_output=True, text=True
+        [sys.executable, "-c", script],
+        cwd=settings.BASE_DIR,
+        env=env,
+        capture_output=True,
+        text=True,
     )
 
 
@@ -33,3 +51,30 @@ def test_vercel_turns_debug_off_and_never_falls_back_to_a_file_database():
         "hosts": [".vercel.app"],
         "databases": {},
     }
+
+
+def test_the_errors_of_vercel_never_quote_a_letter_or_a_password():
+    result = load_settings(
+        FAIL,
+        VERCEL="1",
+        DJANGO_SECRET_KEY="made-up-for-this-test",
+        DJANGO_SETTINGS_MODULE="config.settings",
+    )
+
+    assert "Internal Server Error: /api/letters" in result.stderr
+    assert "RuntimeError" in result.stderr
+    assert "ValueError" in result.stderr
+    assert "margarita" not in result.stderr
+    assert "Querida" not in result.stderr
+
+
+def test_the_pooled_connection_keeps_no_cursors_on_the_server():
+    result = load_settings(
+        VERCEL="1",
+        DJANGO_SECRET_KEY="made-up-for-this-test",
+        DATABASE_URL="postgres://someone:made-up@ep-made-up-pooler.neon.tech/neondb?sslmode=require",
+    )
+
+    database = json.loads(result.stdout)["databases"]["default"]
+    assert database["DISABLE_SERVER_SIDE_CURSORS"] is True
+    assert database["OPTIONS"] == {"sslmode": "require"}
