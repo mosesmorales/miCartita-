@@ -1,0 +1,65 @@
+[project]
+name = "micartita-backend"
+version = "0.1.0"
+description = "API and admin of miCartita"
+requires-python = "==3.13.*"
+dependencies = [
+    "dj-database-url>=3.1,<4",
+    "django>=5.2.20,<5.3",
+    "django-ninja>=1.8,<2",
+    "psycopg[binary]>=3.3,<4",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "jsonschema>=4.26",
+    "pytest>=9.1",
+    "pytest-django>=4.14",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["apps", "config", "contracts"]
+addopts = "--strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "SIM", "PTH", "RUF"]
+
+# The module rules of CLAUDE.md. `uv run lint-imports` checks them.
+[tool.importlinter]
+root_packages = ["apps", "config", "contracts"]
+
+[[tool.importlinter.contracts]]
+name = "api.py only receives and answers: it never touches the models"
+type = "forbidden"
+source_modules = ["apps.*.api"]
+forbidden_modules = ["apps.*.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Inside an app, imports go from api to services to selectors to models"
+type = "layers"
+containers = ["apps.*"]
+layers = ["(api)", "(services)", "(selectors)", "(models)"]
+
+[[tool.importlinter.contracts]]
+name = "An app uses another one only through its services"
+type = "independence"
+modules = ["apps.*"]
+ignored_imports = ["apps.** -> apps.*.services"]
+unmatched_ignored_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Apps and contracts never import the project configuration"
+type = "forbidden"
+source_modules = ["apps", "contracts"]
+forbidden_modules = ["config"]

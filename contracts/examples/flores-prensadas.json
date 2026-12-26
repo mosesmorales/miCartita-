@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "flores-prensadas", "version": 1 },
+  "sheetRatio": 2.04,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Querétaro, 3 de mayo",
+      "x": 0.61, "y": 0.119, "width": 0.62, "height": 0.038, "rotation": 0,
+      "fontSize": 0.058, "align": "right"
+    },
+    {
+      "type": "text",
+      "text": "Querida Lucía:",
+      "x": 0.5, "y": 0.182, "width": 0.82, "height": 0.054, "rotation": 0,
+      "fontSize": 0.084
+    },
+    {
+      "type": "text",
+      "text": "Encontré esta margarita dentro del recetario de la abuela. Seguro la guardaste tú, la tarde en que quemamos las galletas y nos echamos la culpa una a la otra.\n\nHoy hice la misma receta y se me volvieron a quemar, así que hay cosas que no cambian. ¿Vienes el domingo? Yo pongo el café y tú traes la paciencia.",
+      "x": 0.5, "y": 0.46, "width": 0.82, "height": 0.477, "rotation": 0,
+      "fontSize": 0.067
+    },
+    {
+      "type": "text",
+      "text": "Te quiere,\nInés",
+      "x": 0.67, "y": 0.771, "width": 0.4, "height": 0.101, "rotation": 0,
+      "fontSize": 0.078, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.5, "y": 0.011, "width": 0.36, "height": 0.042, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "margarita",
+      "x": 0.17, "y": 0.081, "width": 0.27, "height": 0.132, "rotation": -8
+    },
+    {
+      "type": "sticker", "sticker": "hoja",
+      "x": 0.86, "y": 0.838, "width": 0.24, "height": 0.118, "rotation": 14
+    },
+    {
+      "type": "sticker", "sticker": "sello-cera",
+      "x": 0.24, "y": 0.917, "width": 0.27, "height": 0.132, "rotation": 6
+    },
+    {
+      "type": "sticker", "sticker": "margarita",
+      "x": 0.83, "y": 0.951, "width": 0.17, "height": 0.083, "rotation": 12,
+      "auto": true
+    }
+  ]
+}

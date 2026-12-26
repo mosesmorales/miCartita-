@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "papel-kraft", "version": 1 },
+  "sheetRatio": 2.36,
+  "elements": [
+    {
+      "type": "text",
+      "text": "¡Hola, Beto!",
+      "x": 0.5, "y": 0.145, "width": 0.82, "height": 0.044, "rotation": 0,
+      "fontSize": 0.078
+    },
+    {
+      "type": "text",
+      "text": "Te escribo desde la parada del camión, con media torta en una mano y la pluma en la otra. El pueblo es más chico de lo que decía el mapa, pero tiene un mirador desde donde se ven los dos cerros.\n\nTe mando la foto para que me creas. A la próxima sí vienes: ya aparté dos lugares junto a la ventana.",
+      "x": 0.5, "y": 0.344, "width": 0.82, "height": 0.33, "rotation": 0,
+      "fontSize": 0.059
+    },
+    {
+      "type": "text",
+      "text": "Un abrazo,\nMaru",
+      "x": 0.34, "y": 0.565, "width": 0.5, "height": 0.074, "rotation": 0,
+      "fontSize": 0.066
+    },
+    {
+      "type": "sticker", "sticker": "sello-postal",
+      "x": 0.82, "y": 0.072, "width": 0.27, "height": 0.114, "rotation": 5
+    },
+    {
+      "type": "sticker", "sticker": "avion-papel",
+      "x": 0.24, "y": 0.064, "width": 0.29, "height": 0.123, "rotation": -4
+    },
+    {
+      "type": "photo", "photoId": "5b0f6f7e-3c1d-4e2a-9a51-0d6c2f1b7a10",
+      "x": 0.47, "y": 0.805, "width": 0.6, "height": 0.297, "rotation": -3,
+      "caption": "Los dos cerros",
+      "alt": "Dibujo de dos cerros al atardecer, con un camino que baja entre los árboles."
+    },
+    {
+      "type": "tape",
+      "x": 0.47, "y": 0.657, "width": 0.27, "height": 0.034, "rotation": 4
+    },
+    {
+      "type": "sticker", "sticker": "cordel",
+      "x": 0.83, "y": 0.932, "width": 0.24, "height": 0.102, "rotation": -10,
+      "auto": true
+    }
+  ]
+}
