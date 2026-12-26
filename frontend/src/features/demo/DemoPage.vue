@@ -21,7 +21,9 @@ const kit = getTheme(sampleLetter.theme.id, sampleLetter.theme.version)
 
     <section class="letter" aria-label="Carta de ejemplo">
       <LetterReveal
-        :letter="sampleLetter" :theme="kit" :photo-url="samplePhotoUrl"
+        :letter="sampleLetter"
+        :theme="kit"
+        :photo-url="samplePhotoUrl"
         stage-height="min(48svh, 30rem)"
       />
     </section>
@@ -74,6 +76,8 @@ h1 {
 
 .letter {
   grid-area: letter;
+  overflow: clip;
+  border-radius: 0.75rem;
 }
 
 /* An open letter is taller than the screen, so the button stays in sight. */
