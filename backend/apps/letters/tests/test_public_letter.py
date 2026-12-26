@@ -42,6 +42,15 @@ def test_a_draft_cannot_be_read(visitor, draft):
         assert response.json() == missing.json()
 
 
+def test_an_address_with_a_null_character_is_a_letter_that_does_not_exist(visitor, draft):
+    """Only Postgres rejects the character. SQLite looks for it and finds nothing."""
+    letter = "/api/public/letters/%00abc"
+
+    assert visitor.get(letter).status_code == 404
+    assert visitor.get(f"{letter}/photos/{draft['id']}").status_code == 404
+    assert visitor.post(f"{letter}/unlock", {"password": PASSWORD}).status_code == 404
+
+
 def test_a_locked_letter_only_shows_its_theme_and_its_hint(visitor, locked):
     assert visitor.get(locked).json() == {
         "access": "locked",
@@ -94,7 +103,9 @@ def test_the_permit_of_a_letter_does_not_open_another(visitor, api, locked, cont
     assert response.json()["access"] == "locked"
 
 
-@pytest.mark.parametrize("password", ["Margarita", "margaritas", ""])
+@pytest.mark.parametrize(
+    "password", ["Margarita", "margaritas", "", "margarita\0", "margarita\ud83d"]
+)
 def test_a_wrong_password_does_not_open_it(visitor, locked, password):
     response = visitor.post(f"{locked}/unlock", {"password": password})
 
@@ -124,6 +135,36 @@ def test_after_ten_wrong_passwords_not_even_the_right_one_opens_it(visitor, lock
 
     at(seconds=int(blocked["Retry-After"]) + 1)
     assert visitor.post(f"{locked}/unlock", {"password": PASSWORD}).status_code == 200
+
+
+def test_each_wait_is_longer_until_the_right_password(visitor, locked, at):
+    def fail_until_blocked():
+        for _ in range(10):
+            assert visitor.post(f"{locked}/unlock", {"password": "nardo"}).status_code == 403
+        blocked = visitor.post(f"{locked}/unlock", {"password": PASSWORD})
+        assert blocked.status_code == 429
+        seconds = int(blocked["Retry-After"])
+        at(seconds=seconds)
+        return round(seconds / 60)
+
+    waits = [fail_until_blocked() for _ in range(9)]
+    assert waits == [15, 30, 60, 120, 240, 480, 960, 1440, 1440]
+
+    assert visitor.post(f"{locked}/unlock", {"password": PASSWORD}).status_code == 200
+    assert fail_until_blocked() == 15
+
+
+def test_failing_slowly_also_ends_in_a_wait(visitor, locked, at):
+    for _ in range(10):
+        assert visitor.post(f"{locked}/unlock", {"password": "nardo"}).status_code == 403
+        at(hours=1)
+    # The wait started with the tenth failure, and an hour has already passed.
+    for _ in range(10):
+        visitor.post(f"{locked}/unlock", {"password": "nardo"})
+
+    blocked = visitor.post(f"{locked}/unlock", {"password": PASSWORD})
+
+    assert 15 * 60 < int(blocked["Retry-After"]) <= 30 * 60
 
 
 def test_the_attempts_count_for_each_letter(visitor, api, locked, content):

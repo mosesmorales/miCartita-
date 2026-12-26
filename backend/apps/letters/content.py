@@ -9,6 +9,9 @@ from jsonschema.exceptions import ValidationError
 
 import contracts
 from shared.errors import Problem
+from shared.text import is_storable
+
+NOT_STORABLE = "Tiene un carácter que no se puede guardar."
 
 TYPE_NAMES = {
     "object": "un objeto",
@@ -89,15 +92,8 @@ def _unsafe_values(content: dict) -> Iterator[Problem]:
     for path, value in values:
         if isinstance(value, float) and not math.isfinite(value):
             yield Problem(path, "Debe ser un número.")
-        if isinstance(value, str) and not _is_storable(value):
-            yield Problem(path, "Tiene un carácter que no se puede guardar.")
-
-
-def _is_storable(text: str) -> bool:
-    try:
-        return b"\0" not in text.encode()
-    except UnicodeEncodeError:  # half of an emoji
-        return False
+        if isinstance(value, str) and not is_storable(value):
+            yield Problem(path, NOT_STORABLE)
 
 
 def _unknown_references(content: dict, photo_ids: set[str]) -> Iterator[Problem]:
