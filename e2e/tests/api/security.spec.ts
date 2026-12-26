@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { type APIRequestContext, expect, request as http, test as base } from '@playwright/test'
+import {
+  type APIRequestContext,
+  type APIResponse,
+  expect,
+  request as http,
+  test as base,
+} from '@playwright/test'
 import { AdminApi, letterContent, LOG_MARKER, PASSWORD } from '../../support/admin-api.ts'
 import { ADMIN } from '../../support/sessions.ts'
 
@@ -44,6 +50,11 @@ function editorRoutes(letterId: string) {
 
 function unlock(request: APIRequestContext, slug: string, password: string) {
   return request.post(`/api/public/letters/${slug}/unlock`, { data: { password } })
+}
+
+/** Vercel turns down some addresses by itself, so Django never sees them. A local server cannot. */
+function isTurnedDownByVercel(response: APIResponse): boolean {
+  return response.status() === 400 && response.headers()['x-vercel-error'] === 'BAD_REQUEST'
 }
 
 test('nobody edits or lists letters without signing in', async ({ request, admin, baseURL }) => {
@@ -97,11 +108,14 @@ test('characters that the database refuses are an ordinary mistake', async ({ re
   const halfEmoji = `\ud800${LOG_MARKER}`
   const missing = await request.get(`/api/public/letters/${MISSING_ID}`)
   const withNull = await request.get('/api/public/letters/%00abc')
-  expect(withNull.status()).toBe(404)
-  expect(await withNull.text()).toBe(await missing.text())
+  if (!isTurnedDownByVercel(withNull)) {
+    expect(withNull.status()).toBe(404)
+    expect(await withNull.text()).toBe(await missing.text())
+  }
+  const unlockWithNull = await unlock(request, '%00abc', PASSWORD)
+  if (!isTurnedDownByVercel(unlockWithNull)) expect(unlockWithNull.status()).toBe(404)
 
   const slug = await admin.publishNew({ password: PASSWORD })
-  expect((await unlock(request, '%00abc', PASSWORD)).status()).toBe(404)
   expect((await unlock(request, slug, halfEmoji)).status()).toBe(403)
 
   const { id } = await admin.createDraft()

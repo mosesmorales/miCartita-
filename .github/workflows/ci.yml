@@ -24,7 +24,7 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    services:
+    services: &postgres
       postgres:
         image: postgres:18 # the default version of a new Neon project
         env:
@@ -98,5 +98,71 @@ jobs:
             git status --short
             git diff
             echo "::error title=Contratos desactualizados::Corre ./scripts/sync-contracts.sh y sube los archivos que cambien."
+            exit 1
+          fi
+
+  # The whole site on this machine, with invented letters. It needs no secret, so it also runs
+  # on pull requests from forks, and it never touches Vercel, Neon or production.
+  e2e:
+    name: De punta a punta
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: *postgres
+    env:
+      DATABASE_URL: postgres://postgres:only-for-ci@localhost:5432/postgres
+      E2E_BASE_URL: http://localhost:4173
+      E2E_ADMIN_USERNAME: only-for-ci
+      E2E_ADMIN_PASSWORD: only-for-ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *setup-uv
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - run: npm ci
+        working-directory: e2e
+      - run: npm run typecheck
+        working-directory: e2e
+      - run: npm run test:support
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Preparar el backend
+        working-directory: backend
+        env:
+          DJANGO_SUPERUSER_USERNAME: ${{ env.E2E_ADMIN_USERNAME }}
+          DJANGO_SUPERUSER_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
+          DJANGO_SUPERUSER_EMAIL: only-for-ci@example.com
+        run: |
+          uv sync --locked
+          uv run manage.py migrate --no-input
+          uv run manage.py createsuperuser --no-input
+      - name: Preparar el frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Encender los dos servidores
+        run: |
+          (cd backend && exec uv run manage.py runserver --noreload) > "$RUNNER_TEMP/backend.log" 2>&1 &
+          (cd frontend && exec npm run preview -- --port 4173 --strictPort) > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors "$E2E_BASE_URL/api/health"
+      - run: npm test
+        working-directory: e2e
+      - name: Mostrar los registros si algo falla
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP"/backend.log "$RUNNER_TEMP"/frontend.log
+      # Every text and password of these tests carries this mark. See e2e/README.md.
+      - name: Comprobar que los registros no guardan cartas ni claves
+        run: |
+          grep --quiet '/api/letters' "$RUNNER_TEMP/backend.log"
+          if grep --quiet canario-e2e "$RUNNER_TEMP/backend.log"; then
+            echo "::error title=Privacidad::El backend escribió el texto de una carta o una clave en sus registros."
             exit 1
           fi
