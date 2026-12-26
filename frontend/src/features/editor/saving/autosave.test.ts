@@ -113,6 +113,43 @@ describe('autosave', () => {
     expect(last()?.status).toBe('saved')
   })
 
+  it('tries after a change also when the rejection came from a retry', async () => {
+    const save = vi
+      .fn<(value: string) => Promise<void>>()
+      .mockRejectedValueOnce(new StorageError('unavailable'))
+      .mockRejectedValueOnce(new StorageError('rejected'))
+      .mockResolvedValue()
+    const { autosave, last } = setup(save)
+
+    autosave.schedule('one')
+    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(last()).toMatchObject({ status: 'failed', error: { kind: 'rejected' } })
+
+    autosave.schedule('two')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(save.mock.calls.map(([value]) => value)).toEqual(['one', 'one', 'two'])
+    expect(last()?.status).toBe('saved')
+  })
+
+  it('saves what changed while the rejected save was on its way', async () => {
+    let reject: (error: StorageError) => void = () => undefined
+    const save = vi
+      .fn<(value: string) => Promise<void>>()
+      .mockImplementationOnce(() => new Promise((_, fail) => (reject = fail)))
+      .mockResolvedValue()
+    const { autosave, last } = setup(save)
+
+    autosave.schedule('one')
+    await vi.advanceTimersByTimeAsync(1000)
+    autosave.schedule('two')
+    reject(new StorageError('rejected'))
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(save.mock.calls.map(([value]) => value)).toEqual(['one', 'two'])
+    expect(last()?.status).toBe('saved')
+  })
+
   it('flushes right away and reports a failure to the caller', async () => {
     const save = vi
       .fn<(value: string) => Promise<void>>()

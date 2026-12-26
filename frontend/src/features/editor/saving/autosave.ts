@@ -66,6 +66,10 @@ export function createAutosave<T>(options: AutosaveOptions<T>): Autosave<T> {
       if (error.isTemporary) {
         saveIn(retryDelaysMs[Math.min(failures, retryDelaysMs.length - 1)] ?? delayMs)
         failures += 1
+      } else {
+        // No retry is waiting, so it is up to the next change, or to one that came meanwhile.
+        failures = 0
+        if (revision > target) saveIn(delayMs)
       }
       throw error
     }
