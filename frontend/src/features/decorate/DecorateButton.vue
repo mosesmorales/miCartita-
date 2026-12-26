@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import type { Letter, LetterElement, Theme } from '@/shared/contracts'
 import { decorate, isOrnament, replaceOrnaments, type Intensity } from './decorate'
 
@@ -23,6 +23,15 @@ const groupName = useId()
 const intensity = ref<Intensity>('normal')
 const hasNoRoom = ref(false)
 const isDecorated = computed(() => props.letter.elements.some(isOrnament))
+
+// After any change there may be room again. Deep, because the letter may be edited in place.
+watch(
+  () => props.letter,
+  () => {
+    hasNoRoom.value = false
+  },
+  { deep: true },
+)
 
 function decorateLetter() {
   const seed = Math.floor(Math.random() * 2 ** 32)

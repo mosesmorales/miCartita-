@@ -58,4 +58,7 @@ it('says so when there is no room, and leaves the letter as it was', async () =>
 
   expect(emitted()).toEqual([])
   expect(wrapper.get('[role=status]').text()).toContain('No hay espacio libre')
+
+  await wrapper.setProps({ letter: plain })
+  expect(wrapper.get('[role=status]').text()).toBe('')
 })

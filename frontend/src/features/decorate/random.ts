@@ -7,11 +7,8 @@ export interface Random {
   next(): number
   /** A number in [min, max). */
   between(min: number, max: number): number
-  /** A whole number in [min, max], both included. */
-  integer(min: number, max: number): number
   /** True with the given probability. */
   chance(probability: number): boolean
-  pick<T>(items: readonly T[]): T
   /** A shuffled copy; the original is left alone. */
   shuffle<T>(items: readonly T[]): T[]
 }
@@ -28,23 +25,14 @@ export function createRandom(seed: number): Random {
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
   }
 
-  function integer(min: number, max: number): number {
-    return min + Math.floor(next() * (max - min + 1))
-  }
-
   return {
     next,
-    integer,
     between: (min, max) => min + next() * (max - min),
     chance: (probability) => next() < probability,
-    pick(items) {
-      if (items.length === 0) throw new RangeError('Cannot pick from an empty list')
-      return items[integer(0, items.length - 1)]!
-    },
     shuffle(items) {
       const copy = [...items]
       for (let index = copy.length - 1; index > 0; index -= 1) {
-        const other = integer(0, index)
+        const other = Math.floor(next() * (index + 1))
         ;[copy[index], copy[other]] = [copy[other]!, copy[index]!]
       }
       return copy
