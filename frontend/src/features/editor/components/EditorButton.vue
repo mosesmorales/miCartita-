@@ -51,8 +51,11 @@ withDefaults(
   min-height: 2.75rem;
 }
 
-.button:hover:not(:disabled) {
-  background: rgb(74 44 42 / 7%);
+/* On a phone the hover stays after a tap, so only a mouse gets it. */
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-pressed='true']) {
+    background: rgb(74 44 42 / 7%);
+  }
 }
 
 .button[aria-pressed='true'] {
