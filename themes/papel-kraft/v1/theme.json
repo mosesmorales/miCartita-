@@ -1,0 +1,18 @@
+{
+  "id": "papel-kraft",
+  "version": 1,
+  "name": "Papel kraft",
+  "paper": { "color": "#CDAE82", "texture": "fibras.svg" },
+  "ink": "#241C17",
+  "accent": "#B23A2B",
+  "font": "Patrick Hand",
+  "stickers": ["sello-postal", "avion-papel", "cordel"],
+  "tape": "washi-correo",
+  "qr": {
+    "dots": "square",
+    "corners": "square",
+    "center": "sello-postal",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}
