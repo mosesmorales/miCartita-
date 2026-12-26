@@ -11,7 +11,7 @@ export interface PhraseLayout {
 }
 
 /** The largest lettering of one line, and of each of two. A line is as tall as its font size. */
-const LARGEST = [6.4, 4.9] as const
+const LARGEST = [6.4, 4.5] as const
 
 /**
  * Fits the phrase under the QR in one line or in two, whichever leaves it larger.
@@ -33,7 +33,7 @@ export function layoutPhrase(
   const { lines, fontSize } = best!
 
   // The middle of the small letters sits about 0.3 of the font size above the baseline.
-  const middle = clean + phraseRoom / 2 + 1 + fontSize * 0.3
+  const middle = clean + phraseRoom / 2 + 1.2 + fontSize * 0.3
   return {
     lines: lines.map((text, i) => ({ text, y: middle + (i - (lines.length - 1) / 2) * fontSize })),
     x: clean / 2,
