@@ -62,8 +62,8 @@ test('nobody edits or lists letters without signing in', async ({ request, admin
   const before = await admin.read(draft.id)
   const { writes, reads } = editorRoutes(draft.id)
 
-  // Anyone can get a CSRF token from the login page. With it, only the session is missing.
-  await request.get('/admin/login/')
+  // Anyone can get a CSRF token. With it, only the session is missing.
+  await request.get('/api/session')
   const { cookies } = await request.storageState()
   const token = cookies.find(({ name }) => name === 'csrftoken')!.value
   const headers = { 'X-CSRFToken': token, Origin: baseURL! }

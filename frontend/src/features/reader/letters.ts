@@ -1,5 +1,6 @@
 import { api } from '@/shared/api'
 import type { Letter } from '@/shared/contracts'
+import { minutesToWait } from '@/shared/text'
 import { getTheme, type ThemeKit } from '@/shared/themes'
 
 export interface OpenLetter {
@@ -55,10 +56,7 @@ const letterApi: LetterSource = {
     })
     if (data?.access === 'open') return opened(slug, data.content)
     if (response.status === 403 || response.status === 422) return { state: 'wrong' }
-    if (response.status === 429) {
-      const seconds = Number(response.headers.get('Retry-After')) || 60
-      return { state: 'blocked', minutes: Math.ceil(seconds / 60) }
-    }
+    if (response.status === 429) return { state: 'blocked', minutes: minutesToWait(response) }
     return refused(response)
   },
 }

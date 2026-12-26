@@ -23,12 +23,12 @@ setup('signs in the test user', async ({ browser }) => {
   const context = await browser.newContext({ storageState: VISITOR })
   const page = await context.newPage()
 
-  await page.goto('/admin/login/')
-  await page.locator('input[name="username"]').fill(admin.username)
-  await page.locator('input[name="password"]').fill(admin.password)
-  await page.locator('[type="submit"]').click()
+  await page.goto('/entrar')
+  await page.getByRole('textbox', { name: 'Correo' }).fill(admin.username)
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill(admin.password)
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 
-  await expect(page.locator('#user-tools'), 'The test user cannot sign in').toBeVisible()
+  await expect(page, 'The test user cannot sign in').toHaveURL('/mis-cartas')
   await context.storageState({ path: ADMIN })
   await context.close()
 })

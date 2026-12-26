@@ -1,6 +1,10 @@
 """Everything that only reads."""
 
+from datetime import timedelta
 from uuid import UUID
+
+from django.db.models import Sum
+from django.utils import timezone
 
 from .errors import PhotoNotFound
 from .models import Photo
@@ -13,6 +17,18 @@ def photo_of(owner, photo_id: UUID) -> Photo:
 def photo_in(letter_id: UUID, photo_id: UUID) -> Photo:
     """A photo of another letter and one that does not exist look the same."""
     return _get(letter_id=letter_id, id=photo_id)
+
+
+def count_of(owner) -> int:
+    return Photo.objects.filter(owner=owner).count()
+
+
+def bytes_in_store() -> int:
+    return Photo.objects.aggregate(total=Sum("size"))["total"] or 0
+
+
+def uploads_since(age: timedelta) -> int:
+    return Photo.objects.filter(created_at__gte=timezone.now() - age).count()
 
 
 def _get(**lookup) -> Photo:

@@ -80,7 +80,7 @@ class LetterForm(forms.ModelForm):
 @admin.register(Letter)
 class LetterAdmin(admin.ModelAdmin):
     form = LetterForm
-    list_display = ("excerpt", "theme_name", "status", "updated_at")
+    list_display = ("beginning", "theme_name", "status", "updated_at")
     list_filter = ("status",)
     actions = ("end_wait",)
 
@@ -136,7 +136,7 @@ class LetterAdmin(admin.ModelAdmin):
         self.message_user(request, "Ya se puede volver a probar la clave.", messages.SUCCESS)
 
     @admin.display(description="así empieza")
-    def excerpt(self, letter):
+    def beginning(self, letter):
         return letter.excerpt[:50] or "(sin texto)"
 
     @admin.display(description="tema")

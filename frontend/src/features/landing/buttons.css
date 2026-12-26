@@ -1,0 +1,32 @@
+/* The two kinds of action of the home page. */
+.primary,
+.secondary {
+  display: inline-grid;
+  place-items: center;
+  min-height: 3.125rem;
+  padding: 0 1.5rem;
+  border-radius: 0.5rem;
+  font: 600 1.0625rem / 1.2 system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+.primary {
+  color: #fbf3e4;
+  text-decoration: none;
+  background: #4a2c2a;
+  border: 0;
+}
+
+.primary:hover {
+  background: #613b38;
+}
+
+.secondary {
+  padding: 0 0.5rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  background: none;
+  border: 0;
+}

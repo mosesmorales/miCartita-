@@ -15,7 +15,7 @@ def test_health_answers_without_a_database(client):
     assert contracts.themes()
 
 
-def test_only_what_the_reader_needs_answers_without_a_session(visitor):
+def test_only_reading_a_letter_and_signing_in_work_without_a_session(visitor):
     """Goes through every route, so that a new one cannot be left open by accident."""
     open_routes = set()
     for path, methods in micartita.get_openapi_schema()["paths"].items():
@@ -29,14 +29,27 @@ def test_only_what_the_reader_needs_answers_without_a_session(visitor):
 
     assert open_routes == {
         "get /api/health",
+        "get /api/session",
+        "post /api/session",
+        "delete /api/session",
+        "post /api/accounts",
         "get /api/public/letters/{slug}",
         "post /api/public/letters/{slug}/unlock",
         "get /api/public/letters/{slug}/photos/{photo_id}",
     }
 
 
-def test_a_user_who_is_not_an_administrator_cannot_edit(django_user_model, db):
+def test_anyone_with_an_account_writes_letters(django_user_model, db, content):
     api = Api(django_user_model.objects.create_user("lectora"))
+
+    assert api.post("/api/letters", {"content": content}).status_code == 201
+
+
+def test_a_disabled_account_cannot_do_anything(django_user_model, db):
+    user = django_user_model.objects.create_user("lectora")
+    api = Api(user)
+    user.is_active = False
+    user.save()
 
     assert api.get("/api/letters").status_code == 401
 

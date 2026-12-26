@@ -43,7 +43,7 @@ let editor: VueWrapper | null = null
 function createStorage(): LetterStorage {
   const memory = createMemoryStorage({ publicUrl: (slug) => `https://example.com/c/${slug}` })
   const noPhotos = { put: async () => {}, get: async () => null, delete: async () => {} }
-  return { ...memory, persistent: true, backup: createDeviceBackup(localStorage, noPhotos) }
+  return { ...memory, persistent: true, backup: createDeviceBackup('ana@example.com', localStorage, noPhotos) }
 }
 
 async function openEditor(storage: LetterStorage, props: { letterId?: string } = {}) {
