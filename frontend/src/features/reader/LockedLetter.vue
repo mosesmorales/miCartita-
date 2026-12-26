@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
+import { waitInWords } from '@/shared/text'
 import type { ThemeKit } from '@/shared/themes'
 import { unlockLetter, type OpenLetter, type Unlocking } from './letters'
 import NoteScreen from './NoteScreen.vue'
@@ -18,7 +19,7 @@ const problem = computed(() => {
     case 'wrong':
       return 'Esa no es la clave. Fíjate en las mayúsculas e intenta otra vez.'
     case 'blocked':
-      return `Fueron muchos intentos. Prueba otra vez en ${wait(answer.value.minutes)}.`
+      return `Fueron muchos intentos. Prueba otra vez en ${waitInWords(answer.value.minutes)}.`
     case 'offline':
       return 'No hay conexión. Intenta otra vez cuando vuelva el internet.'
     case 'missing':
@@ -28,13 +29,6 @@ const problem = computed(() => {
       return ''
   }
 })
-
-/** Rounded up, so that nobody comes back too early. */
-function wait(minutes: number): string {
-  const hours = Math.ceil(minutes / 60)
-  if (minutes < 60) return minutes === 1 ? 'un minuto' : `${minutes} minutos`
-  return hours === 1 ? 'una hora' : `${hours} horas`
-}
 
 async function unlock() {
   asking.value = true

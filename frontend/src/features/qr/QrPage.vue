@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
+import { signInPath } from '@/features/account'
 import { api } from '@/shared/api'
 import { getTheme, type ThemeKit } from '@/shared/themes'
 import { letterUrl } from './links'
@@ -17,7 +18,7 @@ type Page =
   | { status: 'ready'; kit: ThemeKit; url: string; excerpt: string }
 
 const page = shallowRef<Page>({ status: 'loading' })
-const loginUrl = computed(() => `/admin/login/?next=${encodeURIComponent(`/mis-cartas/${id}/qr`)}`)
+const loginUrl = computed(() => signInPath(`/mis-cartas/${id}/qr`))
 
 async function load() {
   page.value = { status: 'loading' }

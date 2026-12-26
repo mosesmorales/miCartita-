@@ -1,5 +1,5 @@
 import { letterUrl } from '@/features/qr'
-import { api } from '@/shared/api'
+import { api, type ApiError } from '@/shared/api'
 
 import { createDeviceBackup } from './device-backup'
 import { StorageError, type StorageErrorKind } from './errors'
@@ -20,6 +20,7 @@ const KINDS: Record<number, StorageErrorKind> = {
 
 interface Answer<T> {
   readonly data?: T
+  readonly error?: unknown
   readonly response: Response
 }
 
@@ -35,18 +36,23 @@ async function send<T>(
   }
   const { data, response } = answer
   if (response.ok && data !== undefined) return data
+  if (isAtLimit(answer)) throw new StorageError('full')
   throw new StorageError(KINDS[response.status] ?? (response.status >= 500 ? 'unavailable' : 'rejected'))
+}
+
+function isAtLimit({ error }: Answer<unknown>): boolean {
+  return (error as ApiError | undefined)?.code === 'limit_reached'
 }
 
 export async function listLetters(): Promise<LetterSummary[]> {
   return send((signal) => api.GET('/api/letters', { signal }))
 }
 
-/** My letters, in the API. It needs the session of the administrator. */
-export function createApiStorage(): LetterStorage {
+/** My letters, in the API. It needs a session. `owner` tells whose are the copies on this device. */
+export function createApiStorage(owner: string): LetterStorage {
   return {
     persistent: true,
-    backup: createDeviceBackup(),
+    backup: createDeviceBackup(owner),
     async create(letter) {
       const { id, updatedAt } = await send((signal) =>
         api.POST('/api/letters', { body: { content: letter }, signal }),

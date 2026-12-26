@@ -1,15 +1,34 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { signInPath, useAccount } from '@/features/account'
 
 import EditorIcon from '../components/EditorIcon.vue'
 import LetterEditor from '../LetterEditor.vue'
 import { createApiStorage } from '../storage/api-storage'
+import type { LetterStorage } from '../storage/types'
 
 const props = defineProps<{ id?: string }>()
 
 const router = useRouter()
-const storage = createApiStorage()
+const store = useAccount()
+
+const storage = shallowRef<LetterStorage>()
+
+/** Nobody writes a letter that could not be saved. Without a connection it is enough to know who
+ * used this device last. */
+async function prepare() {
+  if (!store.owner) {
+    await store.load()
+    if (store.account === null) {
+      await router.replace(signInPath(router.currentRoute.value.fullPath))
+      return
+    }
+  }
+  storage.value = createApiStorage(store.owner)
+}
+void prepare()
 
 /** The letter on the screen. It only starts over when the address names another one. */
 const openId = ref(props.id)
@@ -31,12 +50,16 @@ function onCreated(id: string) {
   void router.replace({ name: 'letter-edit', params: { id } })
 }
 
-const signInUrl = `/admin/login/?next=${encodeURIComponent('/mis-cartas')}`
+const signInUrl = signInPath()
 </script>
 
 <template>
   <main class="page">
+    <p v-if="!storage" class="message" role="status">
+      Abriendo la carta…
+    </p>
     <LetterEditor
+      v-else
       :key="visit"
       :storage="storage"
       :letter-id="openId"

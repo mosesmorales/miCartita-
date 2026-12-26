@@ -28,6 +28,8 @@ export function saveProblem(kind: StorageErrorKind, keptOnDevice: boolean): stri
       return `Tu sesión se cerró. ${safe}; entra de nuevo para guardarlos.`
     case 'not-found':
       return `Esta carta ya no existe. ${safe}.`
+    case 'full':
+      return `Ya no hay espacio para otra carta o foto. ${safe}; si agregaste una foto, quítala para seguir guardando.`
     default:
       return `El servidor no aceptó el último cambio. ${safe}; deshaz ese cambio e intenta de nuevo.`
   }
@@ -38,7 +40,7 @@ export function openProblem(kind: StorageErrorKind): { title: string; help: stri
     case 'offline':
       return { title: 'No hay conexión', help: 'Revisa tu internet e intenta de nuevo.' }
     case 'signed-out':
-      return { title: 'Entra para escribir', help: 'Las cartas se guardan con tu usuario.' }
+      return { title: 'Entra para escribir', help: 'Las cartas se guardan en tu cuenta.' }
     case 'not-found':
       return { title: 'No encontramos esta carta', help: 'Revisa que el enlace esté completo.' }
     default:

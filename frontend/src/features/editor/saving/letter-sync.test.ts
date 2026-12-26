@@ -45,7 +45,7 @@ function createShelf(): PhotoShelf & { readonly size: number } {
 function createDevice() {
   const shelf = createShelf()
   const memory = createMemoryStorage({ publicUrl: (slug) => `https://example.com/c/${slug}` })
-  const storage: LetterStorage = { ...memory, persistent: true, backup: createDeviceBackup(localStorage, shelf) }
+  const storage: LetterStorage = { ...memory, persistent: true, backup: createDeviceBackup('ana@example.com', localStorage, shelf) }
   return { storage, shelf }
 }
 
@@ -296,6 +296,6 @@ describe('letter sync', () => {
     await settle()
 
     expect(setItem).not.toHaveBeenCalled()
-    expect(localStorage.getItem(`micartita:draft:${NEW_LETTER}`)).toBeNull()
+    expect(localStorage.getItem(`micartita:draft:ana@example.com:${NEW_LETTER}`)).toBeNull()
   })
 })

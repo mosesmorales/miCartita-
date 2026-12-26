@@ -22,16 +22,20 @@ export interface DeviceBackup {
   removePhoto: (photoId: string) => Promise<void>
 }
 
-const PREFIX = 'micartita:draft:'
-
+/**
+ * Each account has its own copies: several people may use the same device, and what one of them
+ * did not get to save is not for the others.
+ */
 export function createDeviceBackup(
+  owner: string,
   storage: Storage = window.localStorage,
   photos: PhotoShelf = createPhotoShelf(),
 ): DeviceBackup {
+  const prefix = `micartita:draft:${owner}:`
   return {
     read(id) {
       try {
-        const saved = storage.getItem(PREFIX + id)
+        const saved = storage.getItem(prefix + id)
         return saved === null ? null : (JSON.parse(saved) as Backup)
       } catch {
         return null
@@ -39,7 +43,7 @@ export function createDeviceBackup(
     },
     write(id, backup) {
       try {
-        storage.setItem(PREFIX + id, JSON.stringify(backup))
+        storage.setItem(prefix + id, JSON.stringify(backup))
         return true
       } catch {
         return false
@@ -47,7 +51,7 @@ export function createDeviceBackup(
     },
     remove(id) {
       try {
-        storage.removeItem(PREFIX + id)
+        storage.removeItem(prefix + id)
       } catch {
         // Without access to the storage there is nothing to remove either.
       }

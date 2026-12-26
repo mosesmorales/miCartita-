@@ -13,6 +13,8 @@ const props = defineProps<{
   photoUrl: (photoId: string) => string | undefined
   /** Height of the desk while the envelope is on it, 100svh when missing. The letter may be taller. */
   stageHeight?: string
+  /** The page around it already has the color of the desk. */
+  plain?: boolean
   /** Opens without waiting for a touch, for someone who has just written the password. */
   openNow?: boolean
 }>()
@@ -110,6 +112,7 @@ async function finish() {
     :theme="theme"
     :state="phase === 'open' ? 'gone' : phase"
     :height="stageHeight"
+    :plain="plain"
     :style="{ '--opening': `${OPENING_MS}ms`, '--fading': `${FADING_MS}ms` }"
   >
     <template #letter>
