@@ -78,7 +78,13 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
     )
   }
 
+  /** Opening the editor and leaving without writing must not create a letter. */
+  function isUnwritten(draft: Draft): boolean {
+    return letterId === null && isEmptyDraft(draft)
+  }
+
   async function save(draft: Draft): Promise<void> {
+    if (isUnwritten(draft)) return
     if (letterId === null) {
       const stored = await storage.create(withoutPending(toLetter(draft, uploadedPhotos)))
       backup?.remove(NEW_LETTER)
@@ -212,11 +218,8 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
 
   function change(draft: Draft) {
     latest = draft
-    // Opening the editor and leaving without writing must not create a letter.
-    if (letterId === null && isEmptyDraft(draft)) {
-      backup?.remove(NEW_LETTER)
-      return
-    }
+    // With nothing pending either, an empty sheet is not a change yet.
+    if (saved && isUnwritten(draft)) return
     saved = false
     keepBackup()
     autosave.schedule(draft)
@@ -247,7 +250,7 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
       return published
     },
     retry: autosave.retry,
-    isAtRisk: () => !saved && !(backup && backedUp && hasEveryPhoto()),
+    isAtRisk: () => storage.persistent && !saved && !(backup && backedUp && hasEveryPhoto()),
     async close() {
       closed = true
       // What can't be sent stays in the copy on this device.

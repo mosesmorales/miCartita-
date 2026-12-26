@@ -45,7 +45,7 @@ function createShelf(): PhotoShelf & { readonly size: number } {
 function createDevice() {
   const shelf = createShelf()
   const memory = createMemoryStorage({ publicUrl: (slug) => `https://example.com/c/${slug}` })
-  const storage: LetterStorage = { ...memory, backup: createDeviceBackup(localStorage, shelf) }
+  const storage: LetterStorage = { ...memory, persistent: true, backup: createDeviceBackup(localStorage, shelf) }
   return { storage, shelf }
 }
 
@@ -95,6 +95,21 @@ describe('letter sync', () => {
     expect(last()?.status).toBe('saved')
     const { letter } = await storage.load(onCreated.mock.calls[0]![0])
     expect(letter.elements).toMatchObject([{ text: 'Hola, Lucía' }])
+  })
+
+  it('forgets words that were deleted before they were saved', async () => {
+    const { storage } = createDevice()
+    const create = vi.spyOn(storage, 'create')
+    const { sync, last } = visit(storage)
+    await sync.open(null)
+
+    sync.change(write('H'))
+    sync.change(blank)
+    await settle()
+
+    expect(create).not.toHaveBeenCalled()
+    expect(last()?.status).toBe('saved')
+    expect(localStorage).toHaveLength(0)
   })
 
   it('leaves no copy on the device once everything is saved', async () => {
