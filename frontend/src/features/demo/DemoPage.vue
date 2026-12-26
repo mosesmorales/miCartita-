@@ -24,7 +24,7 @@ const kit = getTheme(sampleLetter.theme.id, sampleLetter.theme.version)
         :letter="sampleLetter"
         :theme="kit"
         :photo-url="samplePhotoUrl"
-        stage-height="min(48svh, 30rem)"
+        stage-height="clamp(16rem, 100svh - 21rem, 34rem)"
       />
     </section>
 

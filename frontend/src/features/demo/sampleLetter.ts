@@ -58,10 +58,20 @@ export const sampleLetter: Letter = {
   ],
 }
 
+/** Without the photo, the words fit in a shorter sheet that a phone shows whole. */
+const STARTER_RATIO = 1.75
+
 /** What the demo editor opens with: the same words, waiting to be decorated. */
 export const starterLetter: Letter = {
   ...sampleLetter,
-  elements: sampleLetter.elements.filter((element) => element.type === 'text'),
+  sheetRatio: STARTER_RATIO,
+  elements: sampleLetter.elements
+    .filter((element) => element.type === 'text')
+    .map((element) => ({
+      ...element,
+      y: element.y * (sampleLetter.sheetRatio / STARTER_RATIO),
+      height: element.height * (sampleLetter.sheetRatio / STARTER_RATIO),
+    })),
 }
 
 /** Does for this letter what the photo routes of the API do for the real ones. */
