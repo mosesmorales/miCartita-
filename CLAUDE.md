@@ -110,6 +110,7 @@ En tu computadora no hace falta ninguna.
 | `DATABASE_URL_UNPOOLED` | Vercel | Conexión directa a Neon. Solo la usa `backend/scripts/migrate.sh`, que migra en cada despliegue |
 | `BLOB_READ_WRITE_TOKEN` | Vercel | Acceso al almacén privado de las fotos. La crea Vercel al conectarlo. Sin ella, tu computadora las guarda en una carpeta |
 | `E2E_ADMIN_USERNAME` y `E2E_ADMIN_PASSWORD` | Vercel, solo vistas previas | Usuario de prueba que `backend/scripts/migrate.sh` crea en cada vista previa. No existe en producción |
+| `ADMIN_USERNAME` y `ADMIN_PASSWORD` | Vercel, solo producción | Crean tu usuario de `/admin/` en el siguiente despliegue, si todavía no hay ninguno. Después puedes borrarlas |
 | `VITE_PUBLIC_BASE_URL` | `frontend/.env` | Dirección que va en los QR. Es pública y va en el repositorio |
 
 Todo lo que empieza con `VITE_` llega al navegador. Nunca pongas ahí un secreto.
