@@ -128,3 +128,12 @@ if ON_VERCEL:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+    # Replaces the handler of Vercel, which would write the whole message of every error.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {"private": {"()": "config.logs.PrivateFormatter"}},
+        "handlers": {"stderr": {"class": "logging.StreamHandler", "formatter": "private"}},
+        "root": {"handlers": ["stderr"], "level": "WARNING"},
+    }

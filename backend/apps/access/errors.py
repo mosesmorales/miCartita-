@@ -10,7 +10,7 @@ class WrongPassword(AppError):
 class TooManyAttempts(AppError):
     status = 429
     code = "too_many_attempts"
-    message = "Demasiados intentos. Espera unos minutos y vuelve a probar."
+    message = "Demasiados intentos. Vuelve a probar más tarde."
 
 
 class InvalidPassword(AppError):

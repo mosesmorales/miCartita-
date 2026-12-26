@@ -55,6 +55,7 @@ backend/
     photos/             fotos
     access/             clave opcional y permiso temporal
     accounts/           usuario propio (AUTH_USER_MODEL)
+  shared/               errores, esquemas y textos que usan todas las apps
 frontend/src/
   app/                  arranque, inicio y router, que junta solo las rutas de cada feature
   shared/

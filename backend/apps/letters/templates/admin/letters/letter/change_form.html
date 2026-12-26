@@ -1,0 +1,20 @@
+{% extends "admin/change_form.html" %}
+
+{% block submit_buttons_bottom %}
+{% if has_change_permission %}
+<div class="submit-row">
+  <input type="submit" name="_draft" value="Guardar borrador">
+  <input type="submit" name="_publish" value="Publicar" class="default" onclick="return confirmPublish()">
+</div>
+<script>
+  function confirmPublish() {
+    const locked = document.getElementById('id_password').value.trim()
+    return confirm(
+      'Una carta publicada ya no se puede cambiar.\n\n' +
+      (locked ? 'Va a pedir la clave que escribiste.' : 'No va a pedir clave: la abre cualquiera que tenga el enlace.')
+    )
+  }
+</script>
+{% endif %}
+{{ block.super }}
+{% endblock %}
