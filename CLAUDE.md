@@ -107,6 +107,7 @@ En tu computadora no hace falta ninguna.
 | `DJANGO_SECRET_KEY` | Vercel | Firma sesiones y permisos. Sin ella, el backend no arranca en Vercel |
 | `DATABASE_URL` | Vercel | Conexión a Neon. Sin ella, tu computadora usa SQLite |
 | `DATABASE_URL_UNPOOLED` | Vercel | Conexión directa a Neon. Solo la usa `backend/scripts/migrate.sh`, que migra en cada despliegue |
+| `BLOB_STORE_ID` | Vercel | Almacén privado de las fotos. La crea Vercel al conectarlo. Sin ella, tu computadora las guarda en una carpeta |
 | `VITE_PUBLIC_BASE_URL` | `frontend/.env` | Dirección que va en los QR. Es pública y va en el repositorio |
 
 Todo lo que empieza con `VITE_` llega al navegador. Nunca pongas ahí un secreto.
