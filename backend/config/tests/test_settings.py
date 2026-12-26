@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 
+import pytest
 from django.conf import settings
 
 SHOW = """
@@ -51,6 +52,18 @@ def test_vercel_turns_debug_off_and_never_falls_back_to_a_file_database():
         "hosts": [".vercel.app"],
         "databases": {},
     }
+
+
+@pytest.mark.parametrize("environment", ["production", "preview"])
+def test_each_vercel_environment_has_its_own_folder_for_the_photos(environment):
+    result = load_settings(
+        "import config.settings as s; print(s.PHOTOS_FOLDER)",
+        VERCEL="1",
+        VERCEL_ENV=environment,
+        DJANGO_SECRET_KEY="made-up-for-this-test",
+    )
+
+    assert result.stdout.strip() == environment
 
 
 def test_the_errors_of_vercel_never_quote_a_letter_or_a_password():

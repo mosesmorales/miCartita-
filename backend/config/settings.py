@@ -111,6 +111,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 USE_VERCEL_BLOB = (
     ON_VERCEL or "BLOB_STORE_ID" in os.environ or "BLOB_READ_WRITE_TOKEN" in os.environ
 )
+
+# The site and its previews share one store, and the database of a preview starts as a copy of
+# the real one. Each environment saves its photos in its own folder and only deletes from it,
+# so deleting a copied letter in a preview never deletes the picture of the real letter.
+PHOTOS_FOLDER = os.environ.get("VERCEL_ENV", "local")
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

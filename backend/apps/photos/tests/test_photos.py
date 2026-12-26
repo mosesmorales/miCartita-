@@ -1,6 +1,7 @@
 """Uploading a photo, and who may see it."""
 
 import pytest
+from django.core.files.storage import storages
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\0" * 20
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 20
@@ -114,12 +115,26 @@ def test_the_photos_of_a_locked_letter_need_the_permit(visitor, with_photo, phot
 
 
 @pytest.mark.django_db(transaction=True)
-def test_deleting_a_letter_deletes_its_pictures(api, owner, draft, photo, settings):
-    from django.core.files.storage import storages
-
-    path = f"letters/{draft['id']}/{photo['id']}.webp"
+@pytest.mark.parametrize("environment", ["production", "preview", "local"])
+def test_deleting_a_letter_deletes_its_pictures(api, owner, draft, webp, settings, environment):
+    settings.PHOTOS_FOLDER = environment
+    photo = api.upload(draft["id"], webp).json()
+    path = f"{environment}/letters/{draft['id']}/{photo['id']}.webp"
     assert storages["photos"].exists(path)
 
     owner.letters.all().delete()
 
     assert not storages["photos"].exists(path)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_preview_never_deletes_a_real_picture(api, owner, draft, webp, settings):
+    settings.PHOTOS_FOLDER = "production"
+    photo = api.upload(draft["id"], webp).json()
+
+    settings.PHOTOS_FOLDER = "preview"  # whose database starts as a copy of the real one
+    assert api.get(f"/api/photos/{photo['id']}").content == webp
+    owner.letters.all().delete()
+
+    assert not owner.photos.exists()
+    assert storages["photos"].exists(f"production/letters/{draft['id']}/{photo['id']}.webp")

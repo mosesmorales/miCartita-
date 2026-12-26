@@ -3,6 +3,7 @@
 import uuid
 from uuid import UUID
 
+from django.conf import settings
 from django.core.files.base import File
 from django.core.files.storage import storages
 from django.db import transaction
@@ -20,7 +21,8 @@ def add_photo(owner, letter_id: UUID, file: File) -> Photo:
     content_type, extension = _detect_type(file)
 
     photo_id = uuid.uuid4()
-    path = storages["photos"].save(f"letters/{letter_id}/{photo_id}.{extension}", file)
+    name = f"{settings.PHOTOS_FOLDER}/letters/{letter_id}/{photo_id}.{extension}"
+    path = storages["photos"].save(name, file)
     return Photo.objects.create(
         id=photo_id, owner=owner, letter_id=letter_id, path=path, content_type=content_type
     )
@@ -37,7 +39,11 @@ def photo_ids_of(letter_id: UUID) -> set[str]:
 
 
 def delete_picture(sender, instance: Photo, **kwargs) -> None:
-    """Runs after any photo is deleted, also when its letter or its owner goes away."""
+    """Runs after any photo is deleted, also when its letter or its owner goes away.
+
+    A picture from another environment stays: see PHOTOS_FOLDER in the settings."""
+    if not instance.path.startswith(f"{settings.PHOTOS_FOLDER}/"):
+        return
     transaction.on_commit(lambda: storages["photos"].delete(instance.path), robust=True)
 
 
