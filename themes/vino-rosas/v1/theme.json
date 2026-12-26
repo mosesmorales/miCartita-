@@ -1,0 +1,21 @@
+{
+  "id": "vino-rosas",
+  "version": 1,
+  "name": "Vino y rosas",
+  "paper": { "color": "#4A1020", "texture": "terciopelo.svg" },
+  "ink": "#FCE9DC",
+  "accent": "#E5747F",
+  "font": "Charm",
+  "stickers": [
+    "corazon-flecha", "rosa", "ramo", "candado",
+    "osito", "bombones", "beso", "copas"
+  ],
+  "tape": "washi-encaje",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "corazon-flecha",
+    "frame": "borde-redondeado",
+    "label": { "color": "#FBEFE6", "ink": "#4A1020" }
+  }
+}

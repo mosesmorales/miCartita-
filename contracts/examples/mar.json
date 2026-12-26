@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "mar", "version": 1 },
+  "sheetRatio": 2.02,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Querido Iván:",
+      "x": 0.5, "y": 0.263, "width": 0.82, "height": 0.061, "rotation": 0,
+      "fontSize": 0.08, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Aquí el mar hace ruido toda la noche, y yo juro que dice tu nombre. Mi hermana dice que solo es el viento.\n\nTe guardé una concha. Si te la pones en la oreja no se oye el mar: se oye que ya casi vuelvo.",
+      "x": 0.5, "y": 0.471, "width": 0.82, "height": 0.311, "rotation": 0,
+      "fontSize": 0.059
+    },
+    {
+      "type": "text",
+      "text": "Te extraña,\nNoemí",
+      "x": 0.5, "y": 0.711, "width": 0.8, "height": 0.099, "rotation": 0,
+      "fontSize": 0.07, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.52, "y": 0.014, "width": 0.4, "height": 0.043, "rotation": 2
+    },
+    {
+      "type": "sticker", "sticker": "faro",
+      "x": 0.2, "y": 0.121, "width": 0.36, "height": 0.178, "rotation": -4
+    },
+    {
+      "type": "sticker", "sticker": "barquito",
+      "x": 0.79, "y": 0.116, "width": 0.35, "height": 0.173, "rotation": 4
+    },
+    {
+      "type": "sticker", "sticker": "ballena",
+      "x": 0.22, "y": 0.881, "width": 0.39, "height": 0.193, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "concha",
+      "x": 0.53, "y": 0.916, "width": 0.22, "height": 0.109, "rotation": 8
+    },
+    {
+      "type": "sticker", "sticker": "botella",
+      "x": 0.83, "y": 0.856, "width": 0.32, "height": 0.158, "rotation": 3,
+      "auto": true
+    }
+  ]
+}

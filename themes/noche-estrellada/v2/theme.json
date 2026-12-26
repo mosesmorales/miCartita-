@@ -1,0 +1,21 @@
+{
+  "id": "noche-estrellada",
+  "version": 2,
+  "name": "Noche estrellada",
+  "paper": { "color": "#16213E", "texture": "cielo.svg" },
+  "ink": "#F4E9C9",
+  "accent": "#E3B95B",
+  "font": "Dancing Script",
+  "stickers": [
+    "luna", "estrella", "constelacion", "estrella-fugaz",
+    "planeta", "cohete", "astronauta", "buho"
+  ],
+  "tape": "washi-estrellas",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "luna",
+    "frame": "borde-redondeado",
+    "label": { "color": "#F7EFD8", "ink": "#16213E" }
+  }
+}
