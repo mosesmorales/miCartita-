@@ -9,7 +9,8 @@ const sheets = getLatestThemes().map(({ theme, textureUrl, tapeUrl, stickerUrls 
     fontFamily: `"${theme.font}", cursive`,
   },
   tape: { backgroundImage: `url("${tapeUrl}")` },
-  stickers: Object.values(stickerUrls),
+  // Some themes have many more. Three fill one row, so every sheet is the same height.
+  stickers: Object.values(stickerUrls).slice(0, 3),
 }))
 </script>
 

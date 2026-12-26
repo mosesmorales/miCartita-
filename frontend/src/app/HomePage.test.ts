@@ -7,8 +7,11 @@ it('shows a sheet of paper for every theme', () => {
 
   expect(page.get('h1').text()).toBe('miCartita')
   expect(page.findAll('h2').map((title) => title.text()).sort()).toEqual([
+    'Dulce Navidad',
     'Flores prensadas',
     'Noche estrellada',
+    'Nochebuena',
     'Papel kraft',
+    'Pino nevado',
   ])
 })

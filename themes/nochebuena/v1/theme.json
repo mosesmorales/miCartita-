@@ -1,0 +1,21 @@
+{
+  "id": "nochebuena",
+  "version": 1,
+  "name": "Nochebuena",
+  "paper": { "color": "#F8F2E2", "texture": "ramitas.svg" },
+  "ink": "#1F4630",
+  "accent": "#B8312F",
+  "font": "Merienda",
+  "stickers": [
+    "flor-nochebuena", "acebo", "corazones-bordados", "esfera",
+    "muerdago", "bastones", "campanas", "corona"
+  ],
+  "tape": "washi-corazones",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "flor-nochebuena",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

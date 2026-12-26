@@ -2,7 +2,11 @@ import type { Keyed } from './draft'
 
 const STICKERS: Record<string, string> = {
   'avion-papel': 'Avión de papel',
+  chocolate: 'Chocolate caliente',
   constelacion: 'Constelación',
+  'flor-nochebuena': 'Flor de Nochebuena',
+  jengibres: 'Galletas de jengibre',
+  muerdago: 'Muérdago',
   'sello-cera': 'Sello de cera',
 }
 
