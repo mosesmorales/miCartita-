@@ -3,6 +3,13 @@
 # that is still serving keeps using the database, so every migration has to work with both.
 set -euo pipefail
 
+# Without these two, the backend would believe it runs on a laptop: with DEBUG on, and with the
+# photos of the site and of its previews in the same folder.
+if [ "${VERCEL:-}" != "1" ] || [ -z "${VERCEL_ENV:-}" ]; then
+  echo "Turn on 'Enable access to System Environment Variables' in the Vercel project." >&2
+  exit 1
+fi
+
 if [ -z "${DATABASE_URL:-}" ]; then
   echo "There is no DATABASE_URL yet: no migrations to run."
   exit 0
