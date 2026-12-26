@@ -98,6 +98,23 @@ def test_a_published_letter_can_only_be_looked_at(admin, owner, draft, publish, 
     assert owner.letters.get().content != content
 
 
+def test_the_wait_after_too_many_wrong_passwords_can_be_ended(admin, visitor, draft, publish):
+    unlock = f"/api/public/letters/{publish(password='margarita')['slug']}/unlock"
+    for _ in range(10):
+        visitor.post(unlock, {"password": "nardo"})
+    assert visitor.post(unlock, {"password": "margarita"}).status_code == 429
+
+    page = admin.post(
+        "/admin/letters/letter/",
+        {"action": "end_wait", "_selected_action": draft["id"]},
+        follow=True,
+    ).text
+
+    assert "Quitar la espera de la clave" in page
+    assert "Ya se puede volver a probar la clave." in page
+    assert visitor.post(unlock, {"password": "margarita"}).status_code == 200
+
+
 def test_the_letters_of_someone_else_do_not_appear(client, stranger, draft):
     client.force_login(stranger)
 

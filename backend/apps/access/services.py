@@ -47,6 +47,11 @@ def check_password(letter_id: UUID, password: str, password_hash: str) -> None:
     password = _normalize(password)
     if not is_storable(password) or not hashers.check_password(password, password_hash):
         raise WrongPassword
+    forget_failures(letter_id)
+
+
+def forget_failures(letter_id: UUID) -> None:
+    """The letter accepts passwords again, and its waits start over."""
     UnlockAttempts.objects.filter(letter_id=letter_id).update(count=0, locked_until=None)
 
 
