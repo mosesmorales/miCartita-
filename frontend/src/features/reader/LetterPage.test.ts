@@ -15,10 +15,13 @@ const open: OpenLetter = {
   photoUrl: examplePhotoUrl,
 }
 
+// jsdom does not scroll.
+const scrollIntoView = (Element.prototype.scrollIntoView = vi.fn())
+
 enableAutoUnmount(afterEach)
 
 async function visit(slug = 'AbCdEfGhIjKl') {
-  const page = mount(LetterPage, { props: { slug } })
+  const page = mount(LetterPage, { props: { slug }, attachTo: document.body })
   await flushPromises()
   return page
 }
@@ -27,6 +30,7 @@ beforeEach(() => {
   document.title = 'miCartita'
   vi.mocked(readLetter).mockReset()
   vi.mocked(unlockLetter).mockReset()
+  scrollIntoView.mockReset()
 })
 
 describe('LetterPage', () => {
@@ -135,6 +139,8 @@ describe('a letter with a password', () => {
 
     expect(page.get('[role=alert]').text()).toContain(message)
     expect(page.get('input').element.value).toBe('melón')
+    expect(document.activeElement).toBe(page.get('input').element)
+    expect(scrollIntoView).toHaveBeenCalled()
     expect(page.get('button').attributes()).not.toHaveProperty('disabled')
   })
 })
