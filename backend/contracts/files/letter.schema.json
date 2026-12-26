@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Letter",
+  "description": "What a letter says and how it is arranged. Positions and sizes are fractions of the sheet, so it looks the same on a phone and on a laptop.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "theme", "sheetRatio", "elements"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this format. A published letter never changes, so a future format has to tell them apart.",
+      "const": 1
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sheetRatio": {
+      "description": "Height of the sheet divided by its width. A long letter is a taller sheet.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 6
+    },
+    "elements": {
+      "description": "Painted in this order, so the last one is on top. Screen readers follow it too, so the texts go in reading order.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/element" }
+    }
+  },
+  "$defs": {
+    "element": {
+      "title": "LetterElement",
+      "oneOf": [
+        { "$ref": "#/$defs/textElement" },
+        { "$ref": "#/$defs/stickerElement" },
+        { "$ref": "#/$defs/tapeElement" },
+        { "$ref": "#/$defs/photoElement" }
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "position": {
+      "description": "Center of the element. 0 is the left or top edge of the sheet and 1 the right or bottom edge.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "size": {
+      "description": "Width as a fraction of the width of the sheet, or height as a fraction of its height, before turning.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "rotation": {
+      "description": "Clockwise degrees around the center of the element.",
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "auto": {
+      "description": "True while the automatic decoration owns the element, so that trying again never touches what was placed by hand.",
+      "type": "boolean"
+    },
+    "textElement": {
+      "title": "TextElement",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "x", "y", "width", "height", "rotation", "text", "fontSize"],
+      "properties": {
+        "type": { "const": "text" },
+        "x": { "$ref": "#/$defs/position" },
+        "y": { "$ref": "#/$defs/position" },
+        "width": { "$ref": "#/$defs/size" },
+        "height": { "$ref": "#/$defs/size" },
+        "rotation": { "$ref": "#/$defs/rotation" },
+        "text": {
+          "description": "Plain text with line breaks. It is never read as HTML.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "fontSize": {
+          "description": "Fraction of the width of the sheet. The minimum gives 16 px once the sheet is 356 px wide, which is what a 390 px phone leaves with a small margin.",
+          "type": "number",
+          "minimum": 0.045,
+          "maximum": 0.25
+        },
+        "align": {
+          "description": "Left when missing.",
+          "enum": ["left", "center", "right"]
+        }
+      }
+    },
+    "stickerElement": {
+      "title": "StickerElement",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "x", "y", "width", "height", "rotation", "sticker"],
+      "properties": {
+        "type": { "const": "sticker" },
+        "x": { "$ref": "#/$defs/position" },
+        "y": { "$ref": "#/$defs/position" },
+        "width": { "$ref": "#/$defs/size" },
+        "height": { "$ref": "#/$defs/size" },
+        "rotation": { "$ref": "#/$defs/rotation" },
+        "sticker": {
+          "description": "One of the stickers of the theme.",
+          "$ref": "#/$defs/slug"
+        },
+        "auto": { "$ref": "#/$defs/auto" }
+      }
+    },
+    "tapeElement": {
+      "title": "TapeElement",
+      "description": "A strip of the tape of the theme. The width is its length.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "x", "y", "width", "height", "rotation"],
+      "properties": {
+        "type": { "const": "tape" },
+        "x": { "$ref": "#/$defs/position" },
+        "y": { "$ref": "#/$defs/position" },
+        "width": { "$ref": "#/$defs/size" },
+        "height": { "$ref": "#/$defs/size" },
+        "rotation": { "$ref": "#/$defs/rotation" },
+        "auto": { "$ref": "#/$defs/auto" }
+      }
+    },
+    "photoElement": {
+      "title": "PhotoElement",
+      "description": "An instant photo. The size includes its white frame, and the picture is cropped to fill it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "x", "y", "width", "height", "rotation", "photoId"],
+      "properties": {
+        "type": { "const": "photo" },
+        "x": { "$ref": "#/$defs/position" },
+        "y": { "$ref": "#/$defs/position" },
+        "width": { "$ref": "#/$defs/size" },
+        "height": { "$ref": "#/$defs/size" },
+        "rotation": { "$ref": "#/$defs/rotation" },
+        "photoId": {
+          "description": "Id that the API gave to the photo, a UUID.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+        },
+        "caption": {
+          "description": "Handwritten line on the white frame.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "alt": {
+          "description": "What the photo shows, for people who use a screen reader.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}
