@@ -1,0 +1,21 @@
+{
+  "id": "pino-nevado",
+  "version": 1,
+  "name": "Pino nevado",
+  "paper": { "color": "#173A2C", "texture": "nieve.svg" },
+  "ink": "#FBF1D9",
+  "accent": "#C8413B",
+  "font": "Courgette",
+  "stickers": [
+    "pino", "copo", "pareja-nevada", "esfera-nevada",
+    "reno", "guantes", "corazones-dorados", "luces"
+  ],
+  "tape": "washi-nordico",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "pino",
+    "frame": "borde-redondeado",
+    "label": { "color": "#FAF3E1", "ink": "#173A2C" }
+  }
+}
