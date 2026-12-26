@@ -2,7 +2,7 @@
 
 Recorren miCartita como lo hace una persona: crear una carta, decorarla, publicarla, leer el QR descargado y abrir el enlace. Usan Playwright y solo textos inventados.
 
-Hoy solo existen las herramientas que leen el QR y cuidan contra qué dirección se corre. Los guiones de abajo se convierten en pruebas conforme se fusiona cada parte.
+Hoy existen el guion 3, que prueba la seguridad del API, y las herramientas que leen el QR. Los guiones 1 y 2 se convierten en pruebas cuando estén sus páginas.
 
 ## Cómo correrlas
 
@@ -10,7 +10,10 @@ Hoy solo existen las herramientas que leen el QR y cuidan contra qué dirección
 cd e2e
 npm ci
 npm run typecheck
-npm run test:support   # no necesita navegador ni servidor
+npm run test:support                  # las herramientas; no necesita servidor
+npx playwright install chromium       # solo la primera vez
+npm test                              # todo, contra E2E_BASE_URL
+npm test -- --project=api             # solo la seguridad del API
 ```
 
 | Variable | Para qué |
@@ -23,6 +26,8 @@ npm run test:support   # no necesita navegador ni servidor
 Si falta una variable, las pruebas se detienen y dicen cuál. Como crean y publican cartas, se niegan a correr contra producción, y la vista previa debe tener su propia rama de base de datos.
 
 El QR siempre lleva la dirección de producción, también cuando lo dibuja una vista previa. La prueba comprueba esa dirección y luego abre la misma ruta en la vista previa, que es donde existe la carta.
+
+En tu computadora, SQLite atiende una escritura a la vez y se queja si llegan varias juntas. Agrega `--workers=1`, o usa Postgres con `DATABASE_URL`.
 
 ## Guiones
 
@@ -66,7 +71,9 @@ Sin sesión, a 390 px y a 1280 px.
 | Escribir HTML como texto de la carta | Se ve tal cual, no se ejecuta |
 | Revisar los encabezados de las respuestas públicas | Llevan `X-Robots-Tag: noindex` y `Cache-Control: private` |
 
-Los registros se revisan aparte. Cada corrida usa una frase y una clave inventadas y únicas; al terminar se buscan en los registros de la vista previa y no deben aparecer.
+El HTML se prueba en la página y lo demás en `tests/api/security.spec.ts`.
+
+Los registros se revisan aparte. Todos los textos y claves de estas pruebas llevan la marca `canario-e2e`. Al terminar se busca en los registros de la vista previa y no debe aparecer.
 
 ## Dependencias
 

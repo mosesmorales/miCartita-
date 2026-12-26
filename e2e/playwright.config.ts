@@ -6,7 +6,7 @@ const isCi = Boolean(process.env.CI)
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: 'unit/**',
+  fullyParallel: true,
   forbidOnly: isCi,
   reporter: isCi ? [['github'], ['list']] : 'list',
   use: {
@@ -20,12 +20,20 @@ export default defineConfig({
       testMatch: 'session.setup.ts',
     },
     {
+      name: 'api',
+      testDir: './tests/api',
+      dependencies: ['session'],
+      use: { storageState: VISITOR },
+    },
+    {
       name: 'phone',
+      testDir: './tests/pages',
       dependencies: ['session'],
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, storageState: VISITOR },
     },
     {
       name: 'laptop',
+      testDir: './tests/pages',
       dependencies: ['session'],
       use: {
         ...devices['Desktop Chrome'],
