@@ -1,0 +1,21 @@
+{
+  "id": "flores-prensadas",
+  "version": 2,
+  "name": "Flores prensadas",
+  "paper": { "color": "#FBF3E4", "texture": "algodon.svg" },
+  "ink": "#4A2C2A",
+  "accent": "#B5543F",
+  "font": "Caveat",
+  "stickers": [
+    "margarita", "hoja", "sello-cera", "corona-flores",
+    "amapola", "pensamiento", "nomeolvides", "trebol"
+  ],
+  "tape": "washi-cuadros",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "margarita",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

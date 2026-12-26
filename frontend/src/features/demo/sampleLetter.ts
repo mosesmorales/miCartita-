@@ -6,7 +6,7 @@ const WINDOW_CHAIR_ID = '3f0c9a52-7d14-4b86-9c5e-1a2b6d8e4f70'
 /** The letter that /demo shows. The people in it and what they tell are made up. */
 export const sampleLetter: Letter = {
   schemaVersion: 1,
-  theme: { id: 'flores-prensadas', version: 1 },
+  theme: { id: 'flores-prensadas', version: 2 },
   sheetRatio: 2.2,
   elements: [
     {

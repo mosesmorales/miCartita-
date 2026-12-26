@@ -1,0 +1,21 @@
+{
+  "id": "jardin",
+  "version": 1,
+  "name": "Jardín",
+  "paper": { "color": "#EEF6E6", "texture": "pradera.svg" },
+  "ink": "#27484A",
+  "accent": "#B8452F",
+  "font": "Handlee",
+  "stickers": [
+    "girasol", "lavanda", "mariposa", "colibri",
+    "abeja", "tulipanes", "catarina", "regadera"
+  ],
+  "tape": "washi-margaritas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "girasol",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

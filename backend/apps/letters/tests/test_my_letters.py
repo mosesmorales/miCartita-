@@ -15,7 +15,7 @@ def test_a_draft_is_created_and_read_back(api, content):
     draft = created.json()
     assert draft["status"] == "draft"
     assert draft["slug"] is None
-    assert draft["theme"] == {"id": "flores-prensadas", "version": 1}
+    assert draft["theme"] == content["theme"]
     assert draft["excerpt"].startswith("Querétaro, 3 de mayo Querida Lucía:")
 
     saved = api.get(f"/api/letters/{draft['id']}").json()

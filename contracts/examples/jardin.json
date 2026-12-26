@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "jardin", "version": 1 },
+  "sheetRatio": 2.16,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Querida mamá:",
+      "x": 0.5, "y": 0.237, "width": 0.82, "height": 0.057, "rotation": 0,
+      "fontSize": 0.088, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Las semillas que me diste ya son un girasol más alto que yo. Cada mañana lo saludo y le cuento de ti.\n\nGracias por enseñarme a regar sin prisa y a esperar. De todo lo que me diste, es lo que más uso.",
+      "x": 0.5, "y": 0.467, "width": 0.82, "height": 0.362, "rotation": 0,
+      "fontSize": 0.066
+    },
+    {
+      "type": "text",
+      "text": "Con un abrazo grande,\nInés",
+      "x": 0.5, "y": 0.726, "width": 0.8, "height": 0.093, "rotation": 0,
+      "fontSize": 0.074, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.52, "y": 0.013, "width": 0.4, "height": 0.04, "rotation": -2
+    },
+    {
+      "type": "sticker", "sticker": "girasol",
+      "x": 0.21, "y": 0.109, "width": 0.36, "height": 0.167, "rotation": -6
+    },
+    {
+      "type": "sticker", "sticker": "mariposa",
+      "x": 0.79, "y": 0.104, "width": 0.34, "height": 0.157, "rotation": 9
+    },
+    {
+      "type": "sticker", "sticker": "regadera",
+      "x": 0.22, "y": 0.884, "width": 0.38, "height": 0.176, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "catarina",
+      "x": 0.55, "y": 0.921, "width": 0.22, "height": 0.102, "rotation": -12
+    },
+    {
+      "type": "sticker", "sticker": "tulipanes",
+      "x": 0.83, "y": 0.87, "width": 0.33, "height": 0.153, "rotation": 5,
+      "auto": true
+    }
+  ]
+}
