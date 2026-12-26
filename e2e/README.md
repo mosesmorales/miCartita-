@@ -56,7 +56,20 @@ Sin sesión, en los mismos dos tamaños. Está en `tests/pages/demo.spec.ts`.
 5. Durante todo el recorrido, la página no envía nada al API ni guarda la carta en el navegador.
 6. Recargar. La carta de prueba ya no está.
 
-### 3. Seguridad
+### 3. La portada y las cuentas
+
+Sin sesión, en los mismos dos tamaños. Están en `tests/pages/home.spec.ts` y `tests/pages/account.spec.ts`.
+
+1. Abrir `/`. El título y «Crear mi cuenta» se ven sin desplazarse.
+2. Bajar por los cuatro pasos, cambiar de papel, abrir la carta de ejemplo y cerrarla. La página no le pide nada al API ni se mueve de lado.
+3. Crear una cuenta. Una contraseña corta se corrige ahí mismo.
+4. La lista empieza vacía, aunque el usuario de prueba ya tiene cartas. Escribir una.
+5. Salir. La lista manda a iniciar sesión.
+6. Entrar con una contraseña equivocada y luego con la correcta. La carta sigue ahí.
+
+Cada corrida crea una cuenta nueva por tamaño, y desde una misma red solo se pueden crear 10 por hora.
+
+### 4. Seguridad
 
 | Qué se intenta | Qué debe pasar |
 | --- | --- |

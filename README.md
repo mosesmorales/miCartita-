@@ -2,11 +2,13 @@
 
 Escribes una carta, la decoras sin saber dibujar y la entregas con un QR que parece recortado del mismo papel. Quien lo escanea ve un sobre que se abre y la carta adentro, nada más.
 
+![Portada de miCartita: una carta que sale de su sobre, con el título «Regala una carta que se abre con un QR»](docs/screenshots/portada.webp)
+
 | El sobre | La carta | El editor | El QR |
 | --- | --- | --- | --- |
 | ![Sobre cerrado con un sello de cera, junto al título de la demo](docs/screenshots/sobre.webp) | ![Carta abierta con texto manuscrito, una foto y stickers de flores](docs/screenshots/carta.webp) | ![Editor con la misma carta recién decorada](docs/screenshots/editor.webp) | ![QR con marco de papel rasgado y margaritas](docs/screenshots/qr.webp) |
 
-Puedes probarla sin registrarte en [micartita.vercel.app/demo](https://micartita.vercel.app/demo). En la demo nada se guarda.
+Cualquiera puede crear una cuenta en [micartita.vercel.app](https://micartita.vercel.app), o probarla sin registrarse en [/demo](https://micartita.vercel.app/demo), donde nada se guarda.
 
 ## Cómo está hecha
 
@@ -16,8 +18,8 @@ Vue y Django viven en un solo repositorio y en un solo proyecto de Vercel, bajo 
 flowchart TB
   browser["Celular o navegador<br/>escanea, lee o edita"]
   subgraph vercel["Vercel: un proyecto, un dominio"]
-    web["web: Vue 3<br/>lector, editor, decorado y QR"]
-    api["api: Django 5.2<br/>cartas, fotos, acceso y admin"]
+    web["web: Vue 3<br/>portada, lector, editor, decorado y QR"]
+    api["api: Django 5.2<br/>cuentas, cartas, fotos, acceso y admin"]
     shared["contracts/ y themes/<br/>la forma de la carta y los temas"]
   end
   neon[("Neon Postgres<br/>cartas")]
@@ -36,6 +38,8 @@ flowchart TB
 - **Un QR adornado que se comprueba antes de entregarlo.** La página lee el QR terminado antes de habilitar la descarga. Si la decoración lo rompe, usa una versión con menos adorno.
 - **La carta es una lista de elementos, no una imagen ni HTML.** Cada texto, sticker, cinta o foto guarda su posición de 0 a 1 respecto a la hoja, así que se ve igual en un celular y en una laptop.
 - **Una carta publicada ya no cambia.** Se congela junto con la versión de su tema. Si después cambia el tema, las cartas entregadas siguen igual.
+- **La portada usa las piezas de verdad.** La carta que se escribe, se decora, se dobla y se sella al bajar la página pasa por el mismo lienzo, el mismo decorado y el mismo sobre que las cartas reales. Quien prefiere menos movimiento ve cada escena ya terminada.
+- **Cada cuenta ve solo sus cartas.** Los intentos de entrar y de registrarse se cuentan en la base de datos, sin guardar correos ni direcciones, y cada cuenta tiene un tope de cartas y de fotos.
 - **Las fotos son privadas.** El API las entrega solo con el enlace de su carta y, si la carta tiene clave, después de escribirla.
 
 ### Carpetas
@@ -44,7 +48,7 @@ flowchart TB
 contracts/   la forma de una carta, la de un tema y las rutas del API
 themes/      un JSON por tema, con su letra, texturas, stickers y cinta
 backend/     Django: letters, photos, access y accounts
-frontend/    Vue: reader, editor, decorate, qr y demo
+frontend/    Vue: landing, account, reader, editor, decorate, qr y demo
 e2e/         pruebas que recorren todo con un navegador
 docs/        las capturas de este archivo
 ```
