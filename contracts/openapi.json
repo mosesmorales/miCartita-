@@ -28,6 +28,818 @@
           "health"
         ]
       }
+    },
+    "/api/letters": {
+      "get": {
+        "operationId": "listLetters",
+        "summary": "List Letters",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LetterSummary"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "My letters, the last one edited first.",
+        "tags": [
+          "letters"
+        ],
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createLetter",
+        "summary": "Create Letter",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a draft. Its photos are uploaded afterwards, because they need its id.",
+        "tags": [
+          "letters"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      }
+    },
+    "/api/letters/{letter_id}": {
+      "get": {
+        "operationId": "getLetter",
+        "summary": "Get Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "letter_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Letter Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedLetter"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "letters"
+        ],
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "saveLetter",
+        "summary": "Save Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "letter_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Letter Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Replaces the content of a draft. Repeating the same request is safe.",
+        "tags": [
+          "letters"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      }
+    },
+    "/api/letters/{letter_id}/publish": {
+      "post": {
+        "operationId": "publishLetter",
+        "summary": "Publish Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "letter_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Letter Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Freezes the letter and creates its link. Neither the letter nor its password can change\nafterwards. A 409 means that it was already published: getLetter has the slug.",
+        "tags": [
+          "letters"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      }
+    },
+    "/api/photos": {
+      "post": {
+        "operationId": "uploadPhoto",
+        "summary": "Upload Photo",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Uploads a WebP, JPEG or PNG of up to 4 MB for a draft. The id is the photoId to use in it.",
+        "tags": [
+          "photos"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "title": "MultiPartBodyParams",
+                "type": "object",
+                "properties": {
+                  "letterId": {
+                    "format": "uuid",
+                    "title": "Letterid",
+                    "type": "string"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "letterId",
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      }
+    },
+    "/api/photos/{photo_id}": {
+      "get": {
+        "operationId": "getPhoto",
+        "summary": "Get Photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "description": "One of my photos, also while its letter is a draft.",
+        "tags": [
+          "photos"
+        ],
+        "security": [
+          {
+            "AdminSession": []
+          }
+        ]
+      }
+    },
+    "/api/public/letters/{slug}": {
+      "get": {
+        "operationId": "getPublicLetter",
+        "summary": "Get Public Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "locked": "#/components/schemas/LockedLetter",
+                      "open": "#/components/schemas/OpenLetter"
+                    },
+                    "propertyName": "access"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OpenLetter"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LockedLetter"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "The letter, or what is needed to ask for its password. A draft answers 404.",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/public/letters/{slug}/unlock": {
+      "post": {
+        "operationId": "unlockPublicLetter",
+        "summary": "Unlock Public Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers the letter and leaves a cookie that opens it, with its photos, for 30 minutes.\nWith a 429, the Retry-After header says how many seconds to wait.",
+        "tags": [
+          "public"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/public/letters/{slug}/photos/{photo_id}": {
+      "get": {
+        "operationId": "getPublicPhoto",
+        "summary": "Get Public Photo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "description": "A photo of a published letter. With a password, it also needs the cookie of unlock.",
+        "tags": [
+          "public"
+        ]
+      }
     }
   },
   "components": {
@@ -50,6 +862,653 @@
         ],
         "title": "Health",
         "type": "object"
+      },
+      "LetterSummary": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only a published letter has one: /c/{slug}.",
+            "title": "Slug"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeRef"
+          },
+          "excerpt": {
+            "description": "How the letter begins, to recognize it in a list.",
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "hasPassword": {
+            "title": "Haspassword",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "slug",
+          "theme",
+          "excerpt",
+          "hasPassword",
+          "createdAt",
+          "updatedAt",
+          "publishedAt"
+        ],
+        "title": "LetterSummary",
+        "type": "object"
+      },
+      "ThemeRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "title": "ThemeRef",
+        "type": "object"
+      },
+      "ApiError": {
+        "description": "`detail` is ready to show, in Spanish. `problems` says where, when there is more than one.",
+        "properties": {
+          "code": {
+            "enum": [
+              "already_published",
+              "csrf_failed",
+              "invalid_letter",
+              "invalid_password",
+              "invalid_request",
+              "letter_locked",
+              "not_found",
+              "not_signed_in",
+              "photo_too_large",
+              "photo_type_not_allowed",
+              "photos_unavailable",
+              "too_many_attempts",
+              "wrong_password"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemOut"
+            },
+            "title": "Problems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "problems"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "ProblemOut": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message"
+        ],
+        "title": "ProblemOut",
+        "type": "object"
+      },
+      "DraftIn": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Letter"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "DraftIn",
+        "type": "object"
+      },
+      "Letter": {
+        "title": "Letter",
+        "description": "What a letter says and how it is arranged. Positions and sizes are fractions of the sheet, so it looks the same on a phone and on a laptop.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "theme",
+          "sheetRatio",
+          "elements"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "description": "Version of this format. A published letter never changes, so a future format has to tell them apart.",
+            "const": 1
+          },
+          "theme": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/LetterSlug"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "sheetRatio": {
+            "description": "Height of the sheet divided by its width. A long letter is a taller sheet.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 6
+          },
+          "elements": {
+            "description": "Painted in this order, so the last one is on top. Screen readers follow it too, so the texts go in reading order.",
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/LetterElement"
+            }
+          }
+        }
+      },
+      "SavedLetter": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only a published letter has one: /c/{slug}.",
+            "title": "Slug"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeRef"
+          },
+          "excerpt": {
+            "description": "How the letter begins, to recognize it in a list.",
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "hasPassword": {
+            "title": "Haspassword",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Letter"
+          },
+          "passwordHint": {
+            "title": "Passwordhint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "slug",
+          "theme",
+          "excerpt",
+          "hasPassword",
+          "createdAt",
+          "updatedAt",
+          "publishedAt",
+          "content",
+          "passwordHint"
+        ],
+        "title": "SavedLetter",
+        "type": "object"
+      },
+      "PublishIn": {
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "format": "password",
+                "maxLength": 128,
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "passwordHint": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passwordhint"
+          }
+        },
+        "title": "PublishIn",
+        "type": "object"
+      },
+      "PhotoOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "letterId": {
+            "format": "uuid",
+            "title": "Letterid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "letterId"
+        ],
+        "title": "PhotoOut",
+        "type": "object"
+      },
+      "LockedLetter": {
+        "description": "Enough to draw the envelope and to ask for the password.",
+        "properties": {
+          "access": {
+            "const": "locked",
+            "title": "Access",
+            "type": "string"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeRef"
+          },
+          "passwordHint": {
+            "description": "Empty when there is no hint.",
+            "title": "Passwordhint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access",
+          "theme",
+          "passwordHint"
+        ],
+        "title": "LockedLetter",
+        "type": "object"
+      },
+      "OpenLetter": {
+        "properties": {
+          "access": {
+            "const": "open",
+            "title": "Access",
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Letter"
+          }
+        },
+        "required": [
+          "access",
+          "content"
+        ],
+        "title": "OpenLetter",
+        "type": "object"
+      },
+      "UnlockIn": {
+        "properties": {
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "UnlockIn",
+        "type": "object"
+      },
+      "LetterElement": {
+        "title": "LetterElement",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextElement"
+          },
+          {
+            "$ref": "#/components/schemas/StickerElement"
+          },
+          {
+            "$ref": "#/components/schemas/TapeElement"
+          },
+          {
+            "$ref": "#/components/schemas/PhotoElement"
+          }
+        ]
+      },
+      "LetterSlug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "maxLength": 40
+      },
+      "LetterPosition": {
+        "description": "Center of the element. 0 is the left or top edge of the sheet and 1 the right or bottom edge.",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "LetterSize": {
+        "description": "Width as a fraction of the width of the sheet, or height as a fraction of its height, before turning.",
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      },
+      "LetterRotation": {
+        "description": "Clockwise degrees around the center of the element.",
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "LetterAuto": {
+        "description": "True while the automatic decoration owns the element, so that trying again never touches what was placed by hand.",
+        "type": "boolean"
+      },
+      "TextElement": {
+        "title": "TextElement",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "x",
+          "y",
+          "width",
+          "height",
+          "rotation",
+          "text",
+          "fontSize"
+        ],
+        "properties": {
+          "type": {
+            "const": "text"
+          },
+          "x": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "y": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "width": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "height": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/LetterRotation"
+          },
+          "text": {
+            "description": "Plain text with line breaks. It is never read as HTML.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "fontSize": {
+            "description": "Fraction of the width of the sheet. The minimum gives 16 px once the sheet is 356 px wide, which is what a 390 px phone leaves with a small margin.",
+            "type": "number",
+            "minimum": 0.045,
+            "maximum": 0.25
+          },
+          "align": {
+            "description": "Left when missing.",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          }
+        }
+      },
+      "StickerElement": {
+        "title": "StickerElement",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "x",
+          "y",
+          "width",
+          "height",
+          "rotation",
+          "sticker"
+        ],
+        "properties": {
+          "type": {
+            "const": "sticker"
+          },
+          "x": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "y": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "width": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "height": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/LetterRotation"
+          },
+          "sticker": {
+            "description": "One of the stickers of the theme.",
+            "$ref": "#/components/schemas/LetterSlug"
+          },
+          "auto": {
+            "$ref": "#/components/schemas/LetterAuto"
+          }
+        }
+      },
+      "TapeElement": {
+        "title": "TapeElement",
+        "description": "A strip of the tape of the theme. The width is its length.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "x",
+          "y",
+          "width",
+          "height",
+          "rotation"
+        ],
+        "properties": {
+          "type": {
+            "const": "tape"
+          },
+          "x": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "y": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "width": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "height": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/LetterRotation"
+          },
+          "auto": {
+            "$ref": "#/components/schemas/LetterAuto"
+          }
+        }
+      },
+      "PhotoElement": {
+        "title": "PhotoElement",
+        "description": "An instant photo. The size includes its white frame, and the picture is cropped to fill it.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "x",
+          "y",
+          "width",
+          "height",
+          "rotation",
+          "photoId"
+        ],
+        "properties": {
+          "type": {
+            "const": "photo"
+          },
+          "x": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "y": {
+            "$ref": "#/components/schemas/LetterPosition"
+          },
+          "width": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "height": {
+            "$ref": "#/components/schemas/LetterSize"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/LetterRotation"
+          },
+          "photoId": {
+            "description": "Id that the API gave to the photo, a UUID.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "caption": {
+            "description": "Handwritten line on the white frame.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "alt": {
+            "description": "What the photo shows, for people who use a screen reader.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "AdminSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid"
       }
     }
   },
