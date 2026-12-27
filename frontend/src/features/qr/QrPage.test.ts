@@ -120,8 +120,8 @@ describe('QR page', () => {
     )
   })
 
-  it('explains why a draft has no QR', async () => {
-    const page = await open(200, { ...letter, status: 'draft', slug: null })
+  it.each([null, letter.slug])('explains why a draft has no QR (slug: %s)', async (slug) => {
+    const page = await open(200, { ...letter, status: 'draft', slug })
 
     expect(page.text()).toContain('todavía es un borrador')
     expect(makeQr).not.toHaveBeenCalled()

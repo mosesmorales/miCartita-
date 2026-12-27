@@ -37,7 +37,8 @@ class LetterForm(forms.ModelForm):
         label="Clave",
         required=False,
         max_length=128,
-        help_text="Opcional. La clave y la pista solo se guardan al publicar.",
+        help_text="Opcional. La clave y la pista solo se guardan al publicar. Si la carta ya tenía "
+        "clave, déjala vacía para conservarla.",
         widget=forms.TextInput({"autocomplete": "off"}),
     )
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { signInPath, useAccount } from '@/features/account'
@@ -16,15 +16,17 @@ const store = useAccount()
 
 const storage = shallowRef<LetterStorage>()
 
-/** Nobody writes a letter that could not be saved. Without a connection it is enough to know who
- * used this device last. */
+let left = false
+onBeforeUnmount(() => (left = true))
+
+/** Nobody writes a letter that could not be saved, nor opens the copies of another account. Without
+ * a connection it is enough to know who used this device last. */
 async function prepare() {
-  if (!store.owner) {
-    await store.load()
-    if (store.account === null) {
-      await router.replace(signInPath(router.currentRoute.value.fullPath))
-      return
-    }
+  await store.load()
+  if (left) return
+  if (store.account === null) {
+    await router.replace(signInPath(router.currentRoute.value.fullPath))
+    return
   }
   storage.value = createApiStorage(store.owner)
 }

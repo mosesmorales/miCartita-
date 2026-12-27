@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import type { Letter } from '@/shared/contracts'
 
@@ -10,6 +10,7 @@ import PhotoPanel from './components/PhotoPanel.vue'
 import PreviewDialog from './components/PreviewDialog.vue'
 import PublishDialog from './components/PublishDialog.vue'
 import PublishedLetter from './components/PublishedLetter.vue'
+import ReopenDialog from './components/ReopenDialog.vue'
 import SelectionBar from './components/SelectionBar.vue'
 import SheetStage from './components/SheetStage.vue'
 import StickerPanel from './components/StickerPanel.vue'
@@ -37,7 +38,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** A new letter was saved for the first time. */
   created: [id: string]
-  /** The letter is frozen and this is its address. */
+  /** The letter was published and this is its address. */
   published: [url: string]
 }>()
 
@@ -61,7 +62,7 @@ const { phase, panel, kit, selected, saveState, restored, hasPhotoProblem } = ed
 useKeyboard(editor)
 const keyboardInset = useKeyboardInset()
 
-const dialog = ref<'preview' | 'publish' | null>(null)
+const dialog = ref<'preview' | 'publish' | 'reopen' | null>(null)
 
 const failedToOpen = computed(() =>
   phase.value.kind === 'failed'
@@ -82,6 +83,12 @@ function warnBeforeLeaving(event: BeforeUnloadEvent) {
 function saveNow() {
   editor.retrySave()
 }
+
+/** A dialog is about what was on the screen, and says nothing about what comes next. */
+watch(
+  () => phase.value.kind,
+  () => (dialog.value = null),
+)
 
 onMounted(() => {
   void editor.open()
@@ -144,9 +151,10 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-else-if="phase.kind === 'published'" class="scroll">
-        <PublishedLetter :url="phase.url" :theme="kit">
+        <PublishedLetter :url="phase.url" :theme="kit" @edit="dialog = 'reopen'">
           <slot name="published" />
         </PublishedLetter>
+        <ReopenDialog v-if="dialog === 'reopen'" :reopen="editor.reopen" @close="dialog = null" />
       </div>
 
       <template v-else>

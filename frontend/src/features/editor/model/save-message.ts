@@ -48,6 +48,17 @@ export function openProblem(kind: StorageErrorKind): { title: string; help: stri
   }
 }
 
+export function reopenProblem(kind: StorageErrorKind): string {
+  switch (kind) {
+    case 'offline':
+      return 'No hay conexión. Revisa tu internet e intenta de nuevo.'
+    case 'signed-out':
+      return 'Tu sesión se cerró. Entra de nuevo e inténtalo otra vez.'
+    default:
+      return 'No pudimos abrirla para editar. Intenta de nuevo en un momento.'
+  }
+}
+
 export function publishProblem(kind: StorageErrorKind): string {
   switch (kind) {
     case 'offline':

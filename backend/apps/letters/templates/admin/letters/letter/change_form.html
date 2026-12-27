@@ -10,8 +10,8 @@
   function confirmPublish() {
     const locked = document.getElementById('id_password').value.trim()
     return confirm(
-      'Una carta publicada ya no se puede cambiar.\n\n' +
-      (locked ? 'Va a pedir la clave que escribiste.' : 'No va a pedir clave: la abre cualquiera que tenga el enlace.')
+      'Para cambiarla después, regrésala a borrador en Mis cartas.\n\n' +
+      (locked ? 'Va a pedir la clave que escribiste.' : {% if original.has_password %}'Va a pedir la misma clave que ya tenía.'{% else %}'No va a pedir clave: la abre cualquiera que tenga el enlace.'{% endif %})
     )
   }
 </script>

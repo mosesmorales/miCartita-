@@ -5,6 +5,7 @@ import { ThemedQr } from '@/features/qr'
 import type { ThemeKit } from '@/shared/themes'
 
 const props = defineProps<{ url: string; theme: ThemeKit }>()
+const emit = defineEmits<{ edit: [] }>()
 
 const canShare = 'share' in navigator
 const copied = ref<'yes' | 'no' | null>(null)
@@ -43,6 +44,9 @@ async function share() {
       </button>
       <button v-else type="button" class="secondary" @click="copy">
         {{ copied === 'yes' ? 'Enlace copiado' : 'Copiar enlace' }}
+      </button>
+      <button type="button" class="secondary" @click="emit('edit')">
+        Volver a editarla
       </button>
     </div>
     <p v-if="copied === 'no'" role="alert">

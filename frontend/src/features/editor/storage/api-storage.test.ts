@@ -26,17 +26,10 @@ describe('API storage', () => {
   })
 
   it('opens a published letter with its address', async () => {
-    respond.mockResolvedValue(
-      Response.json({ content: letter, slug: 'AbC', status: 'published', updatedAt: 'hoy' }),
-    )
+    const answer = { id, status: 'published', updatedAt: 'hoy', hasPassword: true }
+    respond.mockResolvedValue(Response.json({ ...answer, content: letter, slug: 'AbC' }))
 
-    expect(await storage.load(id)).toEqual({
-      id,
-      letter,
-      status: 'published',
-      updatedAt: 'hoy',
-      url: 'https://example.com/c/AbC',
-    })
+    expect(await storage.load(id)).toEqual({ ...answer, letter, url: 'https://example.com/c/AbC' })
     expect(respond.mock.calls[0]![0].url).toMatch(new RegExp(`/api/letters/${id}$`))
   })
 
@@ -58,7 +51,31 @@ describe('API storage', () => {
     await storage.publish(id, { hint: 'sola' })
 
     const bodies = await Promise.all(respond.mock.calls.map(([request]) => request.json()))
-    expect(bodies).toEqual([{ password: 'girasol', passwordHint: null }, {}])
+    expect(bodies).toEqual([
+      { password: 'girasol', passwordHint: null, removePassword: false },
+      { removePassword: false },
+    ])
+  })
+
+  it('gets another CSRF cookie when the browser has lost it, and saves', async () => {
+    const lost = () => Response.json({ code: 'csrf_failed' }, { status: 403 })
+    const saved = { id, status: 'draft', updatedAt: 'hoy', slug: null, hasPassword: false }
+    respond
+      .mockResolvedValueOnce(lost())
+      .mockResolvedValueOnce(Response.json({ account: null }))
+      .mockResolvedValueOnce(Response.json(saved))
+
+    expect(await storage.save(id, letter)).toMatchObject({ updatedAt: 'hoy' })
+    expect(respond.mock.calls.map(([{ method, url }]) => `${method} ${new URL(url).pathname}`)).toEqual([
+      `PATCH /api/letters/${id}`,
+      'GET /api/session',
+      `PATCH /api/letters/${id}`,
+    ])
+
+    respond.mockImplementation(async (request) =>
+      request.method === 'GET' ? Response.json({ account: null }) : lost(),
+    )
+    await expect(storage.save(id, letter)).rejects.toMatchObject({ kind: 'signed-out' })
   })
 
   it.each([

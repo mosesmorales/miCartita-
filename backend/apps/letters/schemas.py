@@ -25,6 +25,11 @@ class DraftIn(ApiSchema):
 class PublishIn(ApiSchema):
     password: SecretStr | None = Field(None, max_length=128)
     password_hint: str | None = Field(None, max_length=120)
+    remove_password: bool = Field(
+        False,
+        description="Only matters in a letter that had a password. Without a new one and without "
+        "this, it keeps the one it had.",
+    )
 
 
 class UnlockIn(ApiSchema):
@@ -34,7 +39,10 @@ class UnlockIn(ApiSchema):
 class LetterSummary(ApiSchema):
     id: UUID
     status: Literal["draft", "published"]
-    slug: str | None = Field(description="Only a published letter has one: /c/{slug}.")
+    slug: str | None = Field(
+        description="Its address is /c/{slug}. A draft has one if it was published before, and it "
+        "opens nothing until it is published again."
+    )
     theme: ThemeRef
     excerpt: str = Field(description="How the letter begins, to recognize it in a list.")
     has_password: bool

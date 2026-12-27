@@ -28,7 +28,7 @@ async function load() {
     })
     if (error?.code === 'not_signed_in') page.value = { status: 'signed-out' }
     else if (!letter) page.value = { status: 'failed', message: error?.detail ?? unreachable }
-    else if (!letter.slug) page.value = { status: 'draft' }
+    else if (letter.status === 'draft' || !letter.slug) page.value = { status: 'draft' }
     else {
       page.value = {
         status: 'ready',
@@ -98,7 +98,7 @@ function centimeters(mm: number): string {
 
   <main v-else-if="page.status === 'draft'" class="message">
     <h1>Tu carta todavía es un borrador</h1>
-    <p>El QR se crea al publicarla, porque hasta entonces tiene su enlace.</p>
+    <p>Su QR funciona cuando la publicas.</p>
   </main>
 
   <main v-else-if="page.status === 'failed'" class="message">

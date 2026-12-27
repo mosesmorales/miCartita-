@@ -21,6 +21,8 @@ export interface Autosave<T> {
   flush: () => Promise<void>
   /** Tries again right away, for example when the connection comes back. */
   retry: () => void
+  /** Forgets what is pending: the next value to save is the next one scheduled. */
+  discard: () => void
   dispose: () => void
 }
 
@@ -74,7 +76,7 @@ export function createAutosave<T>(options: AutosaveOptions<T>): Autosave<T> {
       throw error
     }
 
-    savedRevision = target
+    savedRevision = Math.max(savedRevision, target)
     failures = 0
     if (isDirty()) {
       report({ status: 'pending' })
@@ -106,6 +108,12 @@ export function createAutosave<T>(options: AutosaveOptions<T>): Autosave<T> {
     },
     retry() {
       if (isDirty()) saveIn(0)
+    },
+    discard() {
+      clearTimeout(timer)
+      latest = null
+      savedRevision = revision
+      failures = 0
     },
     dispose() {
       disposed = true

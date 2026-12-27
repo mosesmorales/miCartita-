@@ -77,10 +77,31 @@ export interface paths {
         put?: never;
         /**
          * Publish Letter
-         * @description Freezes the letter and creates its link. Neither the letter nor its password can change
-         *     afterwards. A 409 means that it was already published: getLetter has the slug.
+         * @description Freezes the letter and opens its link. To change it afterwards there is reopenLetter. A 409
+         *     means that it was already published: getLetter has the slug.
          */
         post: operations["publishLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/letters/{letter_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Letter
+         * @description Turns a published letter back into a draft. Its link answers 404 until it is published
+         *     again, and then it is the same one. Repeating the same request is safe.
+         */
+        post: operations["reopenLetter"];
         delete?: never;
         options?: never;
         head?: never;
@@ -262,7 +283,7 @@ export interface components {
             status: "draft" | "published";
             /**
              * Slug
-             * @description Only a published letter has one: /c/{slug}.
+             * @description Its address is /c/{slug}. A draft has one if it was published before, and it opens nothing until it is published again.
              */
             slug: string | null;
             theme: components["schemas"]["ThemeRef"];
@@ -352,7 +373,7 @@ export interface components {
             status: "draft" | "published";
             /**
              * Slug
-             * @description Only a published letter has one: /c/{slug}.
+             * @description Its address is /c/{slug}. A draft has one if it was published before, and it opens nothing until it is published again.
              */
             slug: string | null;
             theme: components["schemas"]["ThemeRef"];
@@ -385,6 +406,12 @@ export interface components {
             password?: string | null;
             /** Passwordhint */
             passwordHint?: string | null;
+            /**
+             * Removepassword
+             * @description Only matters in a letter that had a password. Without a new one and without this, it keeps the one it had.
+             * @default false
+             */
+            removePassword: boolean;
         };
         /** PhotoOut */
         PhotoOut: {
@@ -828,6 +855,64 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reopenLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LetterSummary"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

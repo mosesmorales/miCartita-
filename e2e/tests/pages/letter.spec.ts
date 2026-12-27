@@ -14,6 +14,7 @@ const photo = fileURLToPath(new URL('../../fixtures/photo-with-location.jpg', im
 const GREETING = `Querida Ana, ${LOG_MARKER}:`
 const MESSAGE = 'Planté el limonero junto a la barda. <b>Ya tiene tres hojas</b> y mucha sombra.'
 const SIGNATURE = 'Te abraza, Teo'
+const NEW_SIGNATURE = 'Te abrazan, Teo y Lola'
 
 test.use({ storageState: ADMIN })
 
@@ -56,7 +57,7 @@ test('a letter goes from a blank sheet to whoever scans its QR', async ({ page, 
   })
 
   await test.step('find it again after reloading', async () => {
-    await expect(page.getByRole('status')).toHaveText('Guardada')
+    await expect(page.getByRole('status')).toHaveText('Guardada en tu cuenta')
     const saved = await placesOf(elements)
 
     await page.reload()
@@ -66,7 +67,7 @@ test('a letter goes from a blank sheet to whoever scans its QR', async ({ page, 
 
   await test.step('publish it with a password', async () => {
     await button('Publicar').click()
-    await expect(page.getByRole('dialog')).toContainText('ya no se podrá cambiar')
+    await expect(page.getByRole('dialog')).toContainText('No hace falta publicarla')
     await page.getByRole('checkbox', { name: /Pedir una clave/ }).check()
     await page.getByRole('textbox', { name: 'Clave' }).fill(PASSWORD)
     await button('Publicar carta').click()
@@ -107,6 +108,34 @@ test('a letter goes from a blank sheet to whoever scans its QR', async ({ page, 
     expect(/exif/i.test(picture.toString('latin1')), 'The photo says where it was taken').toBe(
       false,
     )
+    await context.close()
+  })
+
+  await test.step('edit it again and publish it at the same link', async () => {
+    const context = await browser.newContext({ storageState: VISITOR, reducedMotion: 'reduce' })
+    const visitor = await context.newPage()
+
+    await page.goto(page.url().replace(/qr$/, 'editar'))
+    await button('Volver a editarla').click()
+    await button('Editar la carta').click()
+    await expect(button(`Texto: ${SIGNATURE}`)).toBeVisible()
+    await visitor.goto(link)
+    await expect(visitor.getByLabel('Clave', { exact: true })).toBeHidden()
+    await expect(visitor.getByRole('heading', { level: 1 })).toContainText('No encontramos')
+
+    await button(`Texto: ${SIGNATURE}`).click()
+    await button('Escribir').click()
+    await page.getByRole('textbox', { name: 'Texto' }).fill(NEW_SIGNATURE)
+    await button('Listo').click()
+    await button('Publicar').click()
+    await expect(page.getByRole('dialog')).toContainText('Sigue con la clave que ya tenía')
+    await button('Publicar carta').click()
+    await expect(page.getByRole('link', { name: 'Descargar e imprimir el QR' })).toBeVisible()
+
+    await visitor.reload()
+    await visitor.getByLabel('Clave', { exact: true }).fill(PASSWORD)
+    await visitor.getByRole('button', { name: 'Abrir la carta' }).click()
+    await expect(visitor.getByRole('article', { name: 'Carta' })).toContainText(NEW_SIGNATURE)
     await context.close()
   })
 })

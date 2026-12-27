@@ -62,14 +62,26 @@ def save_letter(request, letter_id: UUID, data: DraftIn):
     operation_id="publishLetter",
 )
 def publish_letter(request, letter_id: UUID, data: PublishIn):
-    """Freezes the letter and creates its link. Neither the letter nor its password can change
-    afterwards. A 409 means that it was already published: getLetter has the slug."""
+    """Freezes the letter and opens its link. To change it afterwards there is reopenLetter. A 409
+    means that it was already published: getLetter has the slug."""
     return services.publish(
         request.auth,
         letter_id,
         password=data.password.get_secret_value() if data.password else "",
         password_hint=data.password_hint or "",
+        remove_password=data.remove_password,
     )
+
+
+@router.post(
+    "/{letter_id}/reopen",
+    response={200: LetterSummary, **errors(401, 403, 404, 422)},
+    operation_id="reopenLetter",
+)
+def reopen_letter(request, letter_id: UUID):
+    """Turns a published letter back into a draft. Its link answers 404 until it is published
+    again, and then it is the same one. Repeating the same request is safe."""
+    return services.reopen(request.auth, letter_id)
 
 
 @public_router.get(

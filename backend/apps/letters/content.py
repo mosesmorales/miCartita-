@@ -51,6 +51,10 @@ def beginning_of(content: dict, length: int) -> str:
     return " ".join(" ".join(texts).split())[:length]
 
 
+def photo_ids_in(content: dict) -> set[str]:
+    return {element["photoId"] for element in content["elements"] if element["type"] == "photo"}
+
+
 def size_of(content: dict) -> int:
     """In bytes. An emoji takes four, and a letter may have many."""
     return len(json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode())

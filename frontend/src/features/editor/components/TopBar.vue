@@ -15,6 +15,7 @@ const { saveState, canUndo, canRedo, isEmpty } = editor
     <p v-if="editor.storage.persistent" class="status" role="status">
       <template v-if="!isEmpty || saveState.status === 'failed'">
         {{ saveLabel(saveState) }}
+        <small v-if="saveState.status === 'saved'">en tu cuenta</small>
       </template>
     </p>
     <span v-else class="status" />
@@ -55,6 +56,20 @@ const { saveState, canUndo, canRedo, isEmpty } = editor
   font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.status small {
+  display: block;
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+
+@container (width >= 40rem) {
+  .status small {
+    display: inline;
+    font-size: inherit;
+  }
 }
 
 .publish {

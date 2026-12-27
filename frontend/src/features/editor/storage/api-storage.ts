@@ -1,9 +1,10 @@
 import { letterUrl } from '@/features/qr'
 import { api, type ApiError } from '@/shared/api'
+import type { Letter } from '@/shared/contracts'
 
 import { createDeviceBackup } from './device-backup'
 import { StorageError, type StorageErrorKind } from './errors'
-import type { LetterStorage, LetterSummary } from './types'
+import type { LetterStorage, LetterSummary, StoredLetter } from './types'
 
 /** A request without an answer after this long counts as no connection. */
 const TIMEOUT_MS = 20_000
@@ -11,7 +12,7 @@ const PHOTO_TIMEOUT_MS = 90_000
 
 const KINDS: Record<number, StorageErrorKind> = {
   401: 'signed-out',
-  // The only 403 of these routes is a missing CSRF cookie, and signing in brings it back.
+  // Not even a new CSRF cookie was enough: see send(). Signing in brings another one.
   403: 'signed-out',
   404: 'not-found',
   409: 'published',
@@ -28,24 +29,49 @@ async function send<T>(
   request: (signal: AbortSignal) => Promise<Answer<T>>,
   timeout = TIMEOUT_MS,
 ): Promise<T> {
-  let answer: Answer<T>
-  try {
-    answer = await request(AbortSignal.timeout(timeout))
-  } catch (cause) {
-    throw new StorageError('offline', { cause })
+  let answer = await ask(request, timeout)
+  if (codeOf(answer) === 'csrf_failed') {
+    // The browser lost the cookie that every write needs. This brings it back, and without it
+    // the letter would stay on this device while the session is still open.
+    await ask((signal) => api.GET('/api/session', { signal }), TIMEOUT_MS)
+    answer = await ask(request, timeout)
   }
   const { data, response } = answer
   if (response.ok && data !== undefined) return data
-  if (isAtLimit(answer)) throw new StorageError('full')
+  if (codeOf(answer) === 'limit_reached') throw new StorageError('full')
   throw new StorageError(KINDS[response.status] ?? (response.status >= 500 ? 'unavailable' : 'rejected'))
 }
 
-function isAtLimit({ error }: Answer<unknown>): boolean {
-  return (error as ApiError | undefined)?.code === 'limit_reached'
+async function ask<T>(
+  request: (signal: AbortSignal) => Promise<Answer<T>>,
+  timeout: number,
+): Promise<Answer<T>> {
+  try {
+    return await request(AbortSignal.timeout(timeout))
+  } catch (cause) {
+    throw new StorageError('offline', { cause })
+  }
+}
+
+function codeOf({ error }: Answer<unknown>): string | undefined {
+  return (error as ApiError | undefined)?.code
 }
 
 export async function listLetters(): Promise<LetterSummary[]> {
   return send((signal) => api.GET('/api/letters', { signal }))
+}
+
+export async function reopenLetter(id: string): Promise<void> {
+  await send((signal) =>
+    api.POST('/api/letters/{letter_id}/reopen', { params: { path: { letter_id: id } }, signal }),
+  )
+}
+
+type Answered = Omit<LetterSummary, 'theme' | 'excerpt'> & Pick<StoredLetter, 'hasPassword'>
+
+function toStored(answered: Answered, letter: Letter): StoredLetter {
+  const { id, status, updatedAt, slug, hasPassword } = answered
+  return { id, status, updatedAt, letter, url: slug ? letterUrl(slug) : null, hasPassword }
 }
 
 /** My letters, in the API. It needs a session. `owner` tells whose are the copies on this device. */
@@ -54,38 +80,41 @@ export function createApiStorage(owner: string): LetterStorage {
     persistent: true,
     backup: createDeviceBackup(owner),
     async create(letter) {
-      const { id, updatedAt } = await send((signal) =>
+      const saved = await send((signal) =>
         api.POST('/api/letters', { body: { content: letter }, signal }),
       )
-      return { id, updatedAt, status: 'draft', letter, url: null }
+      return toStored(saved, letter)
     },
     async load(id) {
-      const { content, slug, status, updatedAt } = await send((signal) =>
+      const saved = await send((signal) =>
         api.GET('/api/letters/{letter_id}', { params: { path: { letter_id: id } }, signal }),
       )
-      return { id, status, updatedAt, letter: content, url: slug ? letterUrl(slug) : null }
+      return toStored(saved, saved.content)
     },
     async save(id, letter) {
-      const { updatedAt } = await send((signal) =>
+      const saved = await send((signal) =>
         api.PATCH('/api/letters/{letter_id}', {
           params: { path: { letter_id: id } },
           body: { content: letter },
           signal,
         }),
       )
-      return { id, updatedAt, status: 'draft', letter, url: null }
+      return toStored(saved, letter)
     },
-    async publish(id, { password, hint }) {
+    async publish(id, { password, hint, removePassword = false }) {
       const { slug } = await send((signal) =>
         api.POST('/api/letters/{letter_id}/publish', {
           params: { path: { letter_id: id } },
-          body: password ? { password, passwordHint: hint || null } : {},
+          body: password
+            ? { password, passwordHint: hint || null, removePassword }
+            : { removePassword },
           signal,
         }),
       )
       if (!slug) throw new StorageError('unavailable')
       return { slug, url: letterUrl(slug) }
     },
+    reopen: reopenLetter,
     async uploadPhoto(letterId, photo) {
       const form = new FormData()
       form.set('letterId', letterId)
