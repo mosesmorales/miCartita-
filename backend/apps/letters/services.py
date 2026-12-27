@@ -1,7 +1,7 @@
 """Everything that writes. This is also the only module that other apps may import."""
 
 import secrets
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from django.db import transaction
 from django.utils import timezone
@@ -57,24 +57,49 @@ def save_draft(owner, letter_id: UUID, content: dict) -> Letter:
 
 
 @transaction.atomic
-def publish(owner, letter_id: UUID, *, password: str = "", password_hint: str = "") -> Letter:
-    """Freezes the letter and creates its link. There is no way back."""
+def publish(
+    owner,
+    letter_id: UUID,
+    *,
+    password: str = "",
+    password_hint: str = "",
+    remove_password: bool = False,
+) -> Letter:
+    """Freezes the letter and opens its link, which is the same one if it was published before.
+
+    A letter that had a password keeps it unless someone says otherwise: forgetting about it must
+    not leave the letter open."""
     letter = _lock_draft(owner, letter_id)
     _check(letter.content, letter)
     if not letter.content["elements"]:
         raise InvalidLetter(problems=[Problem("elements", "La carta está vacía.")])
-    if password_hint and not password:
-        # Whoever writes a hint wants a password, and it cannot be added later.
+    keeps_password = letter.has_password and not remove_password
+    if password_hint and not password and not keeps_password:
+        # Whoever writes a hint wants a password.
         raise InvalidLetter(problems=[Problem("password", "Escribiste una pista sin clave.")])
     if not is_storable(password_hint):
         raise InvalidLetter(problems=[Problem("passwordHint", NOT_STORABLE)])
 
-    letter.password_hash = access.hash_password(password) if password else ""
-    letter.password_hint = password_hint
-    letter.slug = secrets.token_urlsafe(9)
+    if password or not keeps_password:
+        letter.password_hash = access.hash_password(password) if password else ""
+        letter.password_hint = password_hint
+    elif password_hint:
+        letter.password_hint = password_hint
+    letter.slug = letter.slug or secrets.token_urlsafe(9)
     letter.status = Letter.Status.PUBLISHED
     letter.published_at = timezone.now()
     letter.save()
+    return letter
+
+
+@transaction.atomic
+def reopen(owner, letter_id: UUID) -> Letter:
+    """Back to draft, to change it. Its link opens nothing until it is published again."""
+    letter = selectors.get_letter(_locked_letters_of(owner), id=letter_id)
+    if letter.is_published:
+        letter.status = Letter.Status.DRAFT
+        letter.published_at = None
+        letter.save(update_fields=["status", "published_at", "updated_at"])
     return letter
 
 
@@ -83,7 +108,7 @@ def draft_of(owner, letter_id: UUID) -> Letter:
 
 
 def is_open(letter: Letter, permit: str | None) -> bool:
-    return not letter.has_password or access.permit_opens(permit, letter.id)
+    return not letter.has_password or access.permit_opens(permit, _permit_id(letter))
 
 
 def open_letter(slug: str, permit: str | None) -> Letter:
@@ -99,14 +124,22 @@ def unlock(slug: str, password: str) -> tuple[Letter, str]:
     letter = selectors.published_letter(slug)
     if letter.has_password:
         access.check_password(letter.id, password, letter.password_hash)
-    return letter, access.issue_permit(letter.id)
+    return letter, access.issue_permit(_permit_id(letter))
+
+
+def _permit_id(letter: Letter) -> UUID:
+    """Changes with the password, so a permit from before the change opens nothing."""
+    return uuid5(letter.id, letter.password_hash)
 
 
 def _lock_draft(owner, letter_id: UUID) -> Letter:
     """Holds the row until the end of the transaction, so that saving and publishing the same
     letter at the same time cannot change what was published."""
-    letters = selectors.letters_of(owner).select_for_update()
-    return _require_draft(selectors.get_letter(letters, id=letter_id))
+    return _require_draft(selectors.get_letter(_locked_letters_of(owner), id=letter_id))
+
+
+def _locked_letters_of(owner):
+    return selectors.letters_of(owner).select_for_update()
 
 
 def _require_draft(letter: Letter) -> Letter:

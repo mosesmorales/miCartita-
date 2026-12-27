@@ -4,6 +4,7 @@ import { computed, ref, useId } from 'vue'
 import { useLetterEditor } from '../editor/useLetterEditor'
 import { publishProblem } from '../model/save-message'
 import { toStorageError } from '../storage/errors'
+import type { PublishOptions } from '../storage/types'
 import EditorDialog from './EditorDialog.vue'
 
 /** Limits of the API. */
@@ -16,13 +17,24 @@ const editor = useLetterEditor()
 const { isEmpty, isOverflowing } = editor
 const id = useId()
 
-const wantsPassword = ref(false)
+/** Set when this letter was published before: its address and its password are still there. */
+const before = editor.lastPublication()
+
+const wantsPassword = ref(before?.hasPassword ?? false)
+const keepsPassword = ref(wantsPassword.value)
 const password = ref('')
 const hint = ref('')
 const isPublishing = ref(false)
 const problem = ref<string | null>(null)
 
-const isPasswordReady = computed(() => !wantsPassword.value || password.value.length >= PASSWORD.min)
+const isPasswordReady = computed(
+  () => !wantsPassword.value || keepsPassword.value || password.value.length >= PASSWORD.min,
+)
+
+function passwordOptions(): PublishOptions {
+  if (!wantsPassword.value) return before?.hasPassword ? { removePassword: true } : {}
+  return keepsPassword.value ? {} : { password: password.value, hint: hint.value.trim() }
+}
 
 async function publish() {
   if (isPublishing.value) return
@@ -33,9 +45,7 @@ async function publish() {
   isPublishing.value = true
   problem.value = null
   try {
-    await editor.publish(
-      wantsPassword.value ? { password: password.value, hint: hint.value.trim() } : {},
-    )
+    await editor.publish(passwordOptions())
   } catch (error) {
     problem.value = publishProblem(toStorageError(error).kind)
   } finally {
@@ -58,12 +68,22 @@ function close() {
     </div>
   </EditorDialog>
 
-  <EditorDialog v-else title="¿Publicar la carta?" @close="close">
+  <EditorDialog
+    v-else
+    :title="before ? '¿Publicar los cambios?' : '¿Publicar la carta?'"
+    @close="close"
+  >
     <form @submit.prevent="publish">
-      <p>
-        Al publicarla se crea su QR y ya no se podrá cambiar: ni el texto, ni los adornos, ni la
-        clave.
+      <p v-if="before">
+        El enlace y el QR que ya tenía vuelven a abrir, ahora con esta versión.
       </p>
+      <template v-else>
+        <p>Se crea su QR, y quien lo escanee podrá leerla. Después puedes volver a editarla.</p>
+        <p v-if="editor.storage.persistent" class="tip">
+          <strong>¿Solo quieres guardarla?</strong> No hace falta publicarla: tu borrador se guarda
+          solo y lo encuentras en «Mis cartas».
+        </p>
+      </template>
       <p v-if="isOverflowing" role="alert">
         Parte del texto queda fuera de la hoja y no se va a leer. Conviene acortarlo antes.
       </p>
@@ -76,7 +96,13 @@ function close() {
         </span>
       </label>
 
-      <template v-if="wantsPassword">
+      <p v-if="wantsPassword && keepsPassword" class="kept">
+        Sigue con la clave que ya tenía.
+        <button type="button" @click="keepsPassword = false">
+          Poner otra
+        </button>
+      </p>
+      <template v-else-if="wantsPassword">
         <div class="field">
           <label :for="`${id}-password`">Clave</label>
           <input
@@ -90,7 +116,7 @@ function close() {
             :aria-describedby="`${id}-password-help`"
           />
           <small :id="`${id}-password-help`">
-            {{ PASSWORD.min }} caracteres o más. Anótala: después no se puede ver ni cambiar.
+            {{ PASSWORD.min }} caracteres o más. Anótala: después no se puede ver.
           </small>
         </div>
         <div class="field">
@@ -147,6 +173,32 @@ function close() {
   display: block;
   font-size: 0.875rem;
   font-weight: 400;
+}
+
+.tip {
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: #f6e3cf;
+}
+
+.kept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.kept button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .field {

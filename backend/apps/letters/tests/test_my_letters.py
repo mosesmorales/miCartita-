@@ -53,6 +53,7 @@ def test_nobody_reaches_the_letter_of_someone_else(stranger_api, api, draft, con
     assert stranger_api.get(url).status_code == 404
     assert stranger_api.patch(url, {"content": content}).status_code == 404
     assert stranger_api.post(f"{url}/publish").status_code == 404
+    assert stranger_api.post(f"{url}/reopen").status_code == 404
     assert api.get(url).json()["status"] == "draft"
 
 
@@ -65,7 +66,7 @@ def test_publishing_creates_the_link(api, draft):
     assert published["hasPassword"] is False
 
 
-def test_a_published_letter_never_changes(api, draft, publish, content):
+def test_a_published_letter_does_not_change_until_it_is_a_draft_again(api, draft, publish, content):
     before = publish()
     url = f"/api/letters/{draft['id']}"
     content["elements"][0]["text"] = "Otro texto"
@@ -78,6 +79,39 @@ def test_a_published_letter_never_changes(api, draft, publish, content):
     after = api.get(url).json()
     assert {name: after[name] for name in before} == before
     assert after["content"]["elements"][0]["text"] == "Querétaro, 3 de mayo"
+
+
+def test_a_published_letter_goes_back_to_draft_and_keeps_its_link(
+    api, visitor, draft, publish, content
+):
+    url = f"/api/letters/{draft['id']}"
+    slug = publish()["slug"]
+    public_url = f"/api/public/letters/{slug}"
+
+    reopened = api.post(f"{url}/reopen")
+
+    assert reopened.status_code == 200
+    assert reopened.json() | {"status": "draft", "slug": slug, "publishedAt": None} == (
+        reopened.json()
+    )
+    assert visitor.get(public_url).status_code == 404
+
+    content["elements"][0]["text"] = "Puebla, 4 de mayo"
+    assert api.patch(url, {"content": content}).status_code == 200
+    assert visitor.get(public_url).status_code == 404
+
+    assert publish()["slug"] == slug
+    assert visitor.get(public_url).json() == {"access": "open", "content": content}
+
+
+def test_going_back_to_draft_twice_changes_nothing(api, draft, publish):
+    publish()
+    url = f"/api/letters/{draft['id']}/reopen"
+
+    first, second = api.post(url), api.post(url)
+
+    assert second.status_code == 200
+    assert second.json() == first.json()
 
 
 def test_an_empty_letter_can_be_saved_but_not_published(api, draft, content):

@@ -7,7 +7,7 @@ import LetterEditor from './LetterEditor.vue'
 import { createDeviceBackup } from './storage/device-backup'
 import { StorageError } from './storage/errors'
 import { createMemoryStorage } from './storage/memory-storage'
-import type { LetterStorage } from './storage/types'
+import type { LetterStorage, PublishOptions } from './storage/types'
 
 vi.mock('@/features/qr', () => ({
   letterUrl: (slug: string) => `https://example.com/c/${slug}`,
@@ -121,7 +121,7 @@ describe('writing', () => {
 
     const [[id]] = wrapper.emitted('created') as [[string]]
     expect((await storage.load(id)).letter.elements).toMatchObject([{ text: 'Querido Beto:' }])
-    expect(wrapper.get('header [role=status]').text()).toBe('Guardada')
+    expect(wrapper.get('header [role=status]').text()).toBe('Guardada en tu cuenta')
   })
 
   it('undoes what was written in one step', async () => {
@@ -311,7 +311,7 @@ describe('publishing', () => {
     const publish = vi.spyOn(storage, 'publish')
 
     await press('Publicar')
-    expect(wrapper.get('dialog').text()).toContain('ya no se podrá cambiar')
+    expect(wrapper.get('dialog').text()).toContain('No hace falta publicarla')
     await wrapper.get('input[type=checkbox]').setValue(true)
     const [password, hint] = wrapper.findAll('dialog input[type=text]')
     await password!.setValue('abc')
@@ -360,6 +360,88 @@ describe('publishing', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Tu carta está lista')
+  })
+})
+
+describe('editing a published letter', () => {
+  async function openPublished(options: PublishOptions = {}) {
+    const storage = createStorage()
+    const { id } = await storage.create(letter)
+    const { url } = await storage.publish(id, options)
+    const wrapper = await openEditor(storage, { letterId: id })
+    return { wrapper, storage, id, url }
+  }
+
+  async function reopen() {
+    await press('Volver a editarla')
+    await press('Editar la carta')
+    await flushPromises()
+  }
+
+  async function publishChanges(wrapper: VueWrapper) {
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+  }
+
+  it('goes back to the sheet after a warning, and publishes at the same address', async () => {
+    const { wrapper, storage, id, url } = await openPublished()
+
+    await press('Volver a editarla')
+    expect(wrapper.get('dialog').text()).toContain('nadie más puede abrirla')
+    await press('Dejarla publicada')
+    expect((await storage.load(id)).status).toBe('published')
+
+    await reopen()
+    expect(wrapper.find('dialog').exists()).toBe(false)
+    expect((await storage.load(id)).status).toBe('draft')
+    await press('Sticker: Hoja')
+    await key('Delete')
+
+    await press('Publicar')
+    expect(wrapper.get('dialog').text()).toContain('¿Publicar los cambios?')
+    await publishChanges(wrapper)
+
+    expect(wrapper.text()).toContain(`QR de ${url}`)
+    expect(await storage.load(id)).toMatchObject({ status: 'published', url, letter: { elements: [{}] } })
+    expect((await storage.load(id)).letter.elements).toHaveLength(1)
+  })
+
+  it('stays published when it could not go back to draft', async () => {
+    const { wrapper, storage } = await openPublished()
+    vi.spyOn(storage, 'reopen').mockRejectedValueOnce(new StorageError('offline'))
+
+    await reopen()
+
+    expect(wrapper.get('dialog [role=alert]').text()).toContain('No hay conexión')
+    expect(wrapper.text()).toContain('Tu carta está lista')
+  })
+
+  it.each([
+    ['keeps its password', async () => {}, {}],
+    [
+      'takes another password',
+      async (wrapper: VueWrapper) => {
+        await press('Poner otra')
+        await wrapper.get('dialog input[type=text]').setValue('margarita')
+      },
+      { password: 'margarita', hint: '' },
+    ],
+    [
+      'loses its password only on purpose',
+      (wrapper: VueWrapper) => wrapper.get('input[type=checkbox]').setValue(false),
+      { removePassword: true },
+    ],
+  ])('%s', async (_, choose, expected) => {
+    const { wrapper, storage, id } = await openPublished({ password: 'girasol' })
+    const publish = vi.spyOn(storage, 'publish')
+    await reopen()
+
+    await press('Publicar')
+    expect(wrapper.get('dialog').text()).toContain('Sigue con la clave que ya tenía')
+    await choose(wrapper)
+    await publishChanges(wrapper)
+
+    expect(publish).toHaveBeenCalledWith(id, expected)
   })
 })
 

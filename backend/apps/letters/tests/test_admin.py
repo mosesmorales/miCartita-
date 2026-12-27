@@ -85,6 +85,19 @@ def test_a_draft_is_edited_and_then_published(admin, owner, draft, content):
     assert letter.excerpt.startswith("Puebla, 4 de mayo")
 
 
+def test_a_letter_published_again_keeps_the_password_it_had(admin, api, owner, draft, publish):
+    publish(password="margarita", passwordHint="La flor")
+    api.post(f"/api/letters/{draft['id']}/reopen")
+    url = f"/admin/letters/letter/{draft['id']}/change/"
+    assert "la misma clave que ya tenía" in admin.get(url).text
+
+    admin.post(url, form(owner.letters.get().content, "_publish", password_hint="La flor"))
+
+    letter = owner.letters.get()
+    assert letter.is_published
+    assert letter.has_password
+
+
 def test_a_published_letter_can_only_be_looked_at(admin, owner, draft, publish, content):
     publish()
     url = f"/admin/letters/letter/{draft['id']}/change/"

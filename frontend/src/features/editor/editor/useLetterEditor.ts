@@ -311,6 +311,7 @@ export function createLetterEditor(options: LetterEditorOptions) {
     photoUrl: sync.photoUrl,
     retrySave: sync.retry,
     isAtRisk: sync.isAtRisk,
+    lastPublication: sync.lastPublication,
     remove(key: string) {
       change(removeElement(draft.value, key))
       select(null)
@@ -337,6 +338,12 @@ export function createLetterEditor(options: LetterEditorOptions) {
         if (toStorageError(error).kind !== 'published') throw error
         await open()
       }
+    },
+    /** Takes a published letter back to the sheet. Its address opens nothing meanwhile. */
+    async reopen(): Promise<void> {
+      if (letterId === null) return
+      await storage.reopen(letterId)
+      await open()
     },
   }
 }

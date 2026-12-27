@@ -380,7 +380,7 @@
             }
           }
         },
-        "description": "Freezes the letter and creates its link. Neither the letter nor its password can change\nafterwards. A 409 means that it was already published: getLetter has the slug.",
+        "description": "Freezes the letter and opens its link. To change it afterwards there is reopenLetter. A 409\nmeans that it was already published: getLetter has the slug.",
         "tags": [
           "letters"
         ],
@@ -394,6 +394,85 @@
           },
           "required": true
         },
+        "security": [
+          {
+            "AccountSession": []
+          }
+        ]
+      }
+    },
+    "/api/letters/{letter_id}/reopen": {
+      "post": {
+        "operationId": "reopenLetter",
+        "summary": "Reopen Letter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "letter_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Letter Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Turns a published letter back into a draft. Its link answers 404 until it is published\nagain, and then it is the same one. Repeating the same request is safe.",
+        "tags": [
+          "letters"
+        ],
         "security": [
           {
             "AccountSession": []
@@ -1089,7 +1168,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only a published letter has one: /c/{slug}.",
+            "description": "Its address is /c/{slug}. A draft has one if it was published before, and it opens nothing until it is published again.",
             "title": "Slug"
           },
           "theme": {
@@ -1308,7 +1387,7 @@
                 "type": "null"
               }
             ],
-            "description": "Only a published letter has one: /c/{slug}.",
+            "description": "Its address is /c/{slug}. A draft has one if it was published before, and it opens nothing until it is published again.",
             "title": "Slug"
           },
           "theme": {
@@ -1396,6 +1475,12 @@
               }
             ],
             "title": "Passwordhint"
+          },
+          "removePassword": {
+            "default": false,
+            "description": "Only matters in a letter that had a password. Without a new one and without this, it keeps the one it had.",
+            "title": "Removepassword",
+            "type": "boolean"
           }
         },
         "title": "PublishIn",

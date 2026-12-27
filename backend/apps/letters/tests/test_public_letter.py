@@ -88,6 +88,45 @@ def test_the_permit_lasts_thirty_minutes(visitor, locked, at):
     assert visitor.get(locked, headers=permit).json()["access"] == "locked"
 
 
+@pytest.mark.parametrize(
+    ("options", "opens_with", "hint"),
+    [
+        ({}, PASSWORD, "La flor"),
+        ({"passwordHint": "La del patio"}, PASSWORD, "La del patio"),
+        ({"password": "girasol"}, "girasol", ""),
+        ({"password": "girasol", "removePassword": True}, "girasol", ""),
+        ({"removePassword": True}, None, None),
+    ],
+)
+def test_a_letter_published_again_keeps_its_password_unless_told_otherwise(
+    visitor, api, draft, publish, options, opens_with, hint
+):
+    slug = publish(password=PASSWORD, passwordHint="La flor")["slug"]
+    api.post(f"/api/letters/{draft['id']}/reopen")
+
+    assert publish(**options)["hasPassword"] is bool(opens_with)
+
+    letter = visitor.get(f"/api/public/letters/{slug}").json()
+    assert letter["access"] == ("locked" if opens_with else "open")
+    assert letter.get("passwordHint") == hint
+    if opens_with:
+        unlocked = visitor.post(f"/api/public/letters/{slug}/unlock", {"password": opens_with})
+        assert unlocked.status_code == 200
+
+
+def test_a_new_password_also_closes_the_letter_to_whoever_was_reading_it(
+    visitor, api, draft, locked, publish
+):
+    visitor.post(f"{locked}/unlock", {"password": PASSWORD})
+    permit = {"cookie": f"letter_permit={visitor.cookies['letter_permit'].value}"}
+    api.post(f"/api/letters/{draft['id']}/reopen")
+    assert visitor.get(locked, headers=permit).status_code == 404
+
+    publish(password="girasol")
+
+    assert visitor.get(locked, headers=permit).json()["access"] == "locked"
+
+
 def test_the_permit_of_a_letter_does_not_open_another(visitor, api, locked, content):
     other = api.post("/api/letters", {"content": content}).json()
     slug = api.post(f"/api/letters/{other['id']}/publish", {"password": "otra-clave"}).json()[

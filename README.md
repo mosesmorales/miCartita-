@@ -37,7 +37,7 @@ flowchart TB
 - **Un tema para la carta y para el QR.** Papel, tinta, letra, stickers y QR salen del mismo JSON en `themes/`. Por eso combinan sin ajustarlos a mano.
 - **Un QR adornado que se comprueba antes de entregarlo.** La página lee el QR terminado antes de habilitar la descarga. Si la decoración lo rompe, usa una versión con menos adorno.
 - **La carta es una lista de elementos, no una imagen ni HTML.** Cada texto, sticker, cinta o foto guarda su posición de 0 a 1 respecto a la hoja, así que se ve igual en un celular y en una laptop.
-- **Una carta publicada ya no cambia.** Se congela junto con la versión de su tema. Si después cambia el tema, las cartas entregadas siguen igual.
+- **Una carta publicada no cambia sola.** Se congela junto con la versión de su tema. Si después cambia el tema, las cartas entregadas siguen igual. Quien la escribió puede regresarla a borrador para editarla: mientras tanto nadie la abre, y al publicarla otra vez conserva su enlace y su QR.
 - **La portada usa las piezas de verdad.** La carta que se escribe, se decora, se dobla y se sella al bajar la página pasa por el mismo lienzo, el mismo decorado y el mismo sobre que las cartas reales. Quien prefiere menos movimiento ve cada escena ya terminada.
 - **Cada cuenta ve solo sus cartas.** Los intentos de entrar y de registrarse se cuentan en la base de datos, sin guardar correos ni direcciones, y cada cuenta tiene un tope de cartas y de fotos.
 - **Las fotos son privadas.** El API las entrega solo con el enlace de su carta y, si la carta tiene clave, después de escribirla.
