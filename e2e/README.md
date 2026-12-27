@@ -39,11 +39,13 @@ En un celular de 390 px y en una laptop de 1280 px, con el usuario de prueba. Es
 2. Agregar un sticker y una foto a mano. La foto trae la ubicación donde se tomó, como las de un celular.
 3. Tocar «Decórala por mí». Lo puesto a mano sigue en su lugar.
 4. Recargar la página. El borrador conserva cada elemento en su lugar.
-5. Publicar con clave. Antes de hacerlo, la página avisa que ya no se podrá cambiar.
+5. Publicar con clave. Antes de hacerlo, la página avisa que no hace falta publicar para guardarla.
 6. Descargar el QR en PNG y en SVG. Los dos se leen y llevan el mismo enlace de producción.
 7. Abrir el enlace en otro navegador, sin sesión. La página pide la clave y no muestra nada de la carta.
 8. Escribir una clave incorrecta. Aparece el error y la carta sigue cerrada.
 9. Escribir la clave correcta. Se ven el texto y la foto, y la foto ya no dice dónde se tomó.
+10. Volver a editar la carta. Mientras es borrador, el enlace no abre nada.
+11. Cambiar la firma y publicarla otra vez. El mismo enlace pide la misma clave y muestra el cambio.
 
 ### 2. La demo
 

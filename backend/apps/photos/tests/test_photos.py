@@ -106,6 +106,21 @@ def test_a_photo_of_another_letter_is_not_found(visitor, api, with_photo, photo,
     assert visitor.get(f"/api/public/letters/{slug}/photos/{photo['id']}").status_code == 404
 
 
+def test_a_photo_taken_out_of_the_letter_is_only_for_its_author(
+    visitor, api, draft, with_photo, photo, publish, content
+):
+    url = f"/api/public/letters/{publish()['slug']}/photos/{photo['id']}"
+    assert visitor.get(url).status_code == 200
+
+    api.post(f"/api/letters/{draft['id']}/reopen")
+    del content["elements"][-1]
+    api.patch(f"/api/letters/{draft['id']}", {"content": content})
+    publish()
+
+    assert visitor.get(url).status_code == 404
+    assert api.get(f"/api/photos/{photo['id']}").status_code == 200
+
+
 def test_the_photos_of_a_locked_letter_need_the_permit(visitor, with_photo, photo, publish):
     letter = f"/api/public/letters/{publish(password='margarita')['slug']}"
     url = f"{letter}/photos/{photo['id']}"

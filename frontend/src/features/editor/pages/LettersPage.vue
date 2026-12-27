@@ -5,8 +5,9 @@ import { useRouter } from 'vue-router'
 import { signInPath, useAccount } from '@/features/account'
 import { getTheme } from '@/shared/themes'
 
+import ReopenDialog from '../components/ReopenDialog.vue'
 import { openProblem } from '../model/save-message'
-import { listLetters } from '../storage/api-storage'
+import { listLetters, reopenLetter } from '../storage/api-storage'
 import { toStorageError, type StorageError } from '../storage/errors'
 import type { LetterSummary } from '../storage/types'
 
@@ -37,6 +38,19 @@ async function leave() {
   leaving.value = true
   if (await store.signOut()) await router.push({ name: 'home' })
   leaving.value = false
+}
+
+/** The published letter that someone wants to change, while they confirm it. */
+const reopening = ref<string | null>(null)
+
+async function reopen(id: string) {
+  await reopenLetter(id)
+  await router.push({ name: 'letter-edit', params: { id } })
+}
+
+function stateOf({ status, slug }: LetterSummary) {
+  if (status === 'published') return 'Publicada · ver su QR'
+  return slug ? 'Borrador · su QR está en pausa' : 'Borrador'
 }
 
 function pageOf({ id, status }: LetterSummary) {
@@ -84,12 +98,26 @@ function paperOf({ theme: { id, version } }: LetterSummary) {
         <RouterLink :to="pageOf(letter)" :style="paperOf(letter)">
           <span class="excerpt">{{ letter.excerpt || 'Sin texto' }}</span>
           <span class="details">
-            {{ letter.status === 'published' ? 'Publicada · ver su QR' : 'Borrador' }} ·
+            {{ stateOf(letter) }} ·
             {{ dates.format(new Date(letter.updatedAt)) }}
           </span>
         </RouterLink>
+        <button
+          v-if="letter.status === 'published'"
+          type="button"
+          class="edit"
+          :aria-label="`Volver a editar: ${letter.excerpt || 'Sin texto'}`"
+          @click="reopening = letter.id"
+        >
+          Volver a editar
+        </button>
       </li>
     </ul>
+    <ReopenDialog
+      v-if="reopening"
+      :reopen="() => reopen(reopening!)"
+      @close="reopening = null"
+    />
   </main>
 </template>
 
@@ -121,7 +149,8 @@ header {
   gap: 0.5rem;
 }
 
-.leave {
+.leave,
+.edit {
   min-height: 3rem;
   padding: 0 1rem;
   color: inherit;
@@ -150,6 +179,12 @@ li a {
   padding: 1.25rem;
   box-shadow: 0 1px 2px rgb(60 40 20 / 20%), 0 8px 20px rgb(60 40 20 / 12%);
   text-decoration: none;
+}
+
+.edit {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
 }
 
 .excerpt {

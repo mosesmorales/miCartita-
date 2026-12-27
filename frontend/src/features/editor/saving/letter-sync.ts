@@ -37,6 +37,8 @@ export interface LetterSync {
   photoUrl: (photoId: string) => string | undefined
   /** Saves this draft and freezes it, so what was on the screen is what gets published. */
   publish: (draft: Draft, options: PublishOptions) => Promise<PublishedLetter>
+  /** How it was published before going back to draft. Null if it never was. */
+  lastPublication: () => { readonly hasPassword: boolean } | null
   retry: () => void
   /** Whether closing the page now would lose something. */
   isAtRisk: () => boolean
@@ -51,6 +53,8 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
 
   let letterId: string | null = null
   let updatedAt: string | null = null
+  /** The last answer of the storage about this letter. */
+  let known: StoredLetter | null = null
   let latest: Draft | null = null
   let saved = true
   let backedUp = true
@@ -89,7 +93,7 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
       const stored = await storage.create(withoutPending(toLetter(draft, uploadedPhotos)))
       backup?.remove(NEW_LETTER)
       letterId = stored.id
-      updatedAt = stored.updatedAt
+      remember(stored)
       keepBackup()
       if (!closed) onCreated(stored.id)
       if (pendingPhotos(toLetter(draft, uploadedPhotos)).length === 0) return
@@ -98,9 +102,14 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
     // A photo that fails must not hold back the words, so it is reported at the end.
     const photoError = await uploadPending(letterId, draft)
     const letter = toLetter(draft, uploadedPhotos)
-    updatedAt = (await storage.save(letterId, withoutPending(letter))).updatedAt
+    remember(await storage.save(letterId, withoutPending(letter)))
     keepBackup()
     if (photoError) throw photoError
+  }
+
+  function remember(stored: StoredLetter) {
+    known = stored
+    updatedAt = stored.updatedAt
   }
 
   async function uploadPending(id: string, draft: Draft): Promise<StorageError | null> {
@@ -173,7 +182,17 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
     }
   }
 
+  /** Opening starts over. What was pending is in the copy on this device, and sending it later
+   * could replace what another device published meanwhile. */
+  function startOver() {
+    autosave.discard()
+    latest = null
+    saved = true
+    if (!closed) options.onState({ status: 'saved' })
+  }
+
   async function open(id: string | null): Promise<OpenedLetter> {
+    startOver()
     letterId = id
     const copy = backup?.read(id ?? NEW_LETTER) ?? null
     if (id === null) {
@@ -193,9 +212,10 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
       return { kind: 'draft', letter: await restore(copy), restored: true }
     }
 
-    updatedAt = stored.updatedAt
+    remember(stored)
     if (stored.status === 'published') {
-      backup?.remove(id)
+      // With another change here, going back to draft asks which one to keep.
+      if (copy && isSameLetter(copy.letter, stored.letter)) backup?.remove(id)
       return { kind: 'published', stored }
     }
     if (!copy) return { kind: 'draft', letter: stored.letter, restored: false }
@@ -249,6 +269,7 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
       forgetBackup()
       return published
     },
+    lastPublication: () => (known?.url ? known : null),
     retry: autosave.retry,
     isAtRisk: () => storage.persistent && !saved && !(backup && backedUp && hasEveryPhoto()),
     async close() {

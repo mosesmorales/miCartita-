@@ -21,7 +21,8 @@ class Letter(models.Model):
     status = models.CharField(
         "estado", max_length=10, choices=Status, default=Status.DRAFT, editable=False
     )
-    # Null and not empty while it is a draft: two empty links would not be unique.
+    # It comes with the first publication and never changes, so a printed QR works again when a
+    # letter that went back to draft is published. Null and not empty: two empty ones would clash.
     slug = models.CharField("enlace", max_length=16, unique=True, null=True, editable=False)  # noqa: DJ001
     # A document of contracts/letter.schema.json. It carries the id and the version of its theme.
     content = models.JSONField("carta")
@@ -43,8 +44,8 @@ class Letter(models.Model):
         ordering = ("-updated_at",)
         constraints = (
             models.CheckConstraint(
-                name="letter_link_only_when_published",
-                condition=Q(status="draft", slug=None, published_at=None)
+                name="letter_published_with_its_link",
+                condition=Q(status="draft", published_at=None)
                 | Q(status="published", slug__isnull=False, published_at__isnull=False),
             ),
         )

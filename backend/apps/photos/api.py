@@ -61,7 +61,7 @@ def get_photo(request, photo_id: UUID):
 def get_public_photo(request, slug: str, photo_id: UUID):
     """A photo of a published letter. With a password, it also needs the cookie of unlock."""
     letter = letters.open_letter(slug, request.COOKIES.get(access.PERMIT_COOKIE))
-    return _picture(selectors.photo_in(letter.id, photo_id))
+    return _picture(selectors.photo_in(letter.id, photo_id, letters.photos_shown_in(letter)))
 
 
 def _picture(photo) -> HttpResponse:

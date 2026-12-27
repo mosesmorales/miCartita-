@@ -10,7 +10,7 @@ class LetterNotFound(AppError):
 class AlreadyPublished(AppError):
     status = 409
     code = "already_published"
-    message = "Esta carta ya se publicó y no se puede cambiar."
+    message = "Esta carta está publicada. Para cambiarla, primero regrésala a borrador."
 
 
 class InvalidLetter(AppError):

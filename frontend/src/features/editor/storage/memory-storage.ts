@@ -34,7 +34,8 @@ export function createMemoryStorage({ publicUrl, photoUrl }: MemoryStorageOption
       status: 'draft',
       letter: structuredClone(letter),
       updatedAt: String(saves),
-      url: null,
+      url: letters.get(id)?.url ?? null,
+      hasPassword: letters.get(id)?.hasPassword ?? false,
     }
     letters.set(id, stored)
     return stored
@@ -48,12 +49,16 @@ export function createMemoryStorage({ publicUrl, photoUrl }: MemoryStorageOption
       findDraft(id)
       return keep(id, letter)
     },
-    publish: async (id) => {
+    publish: async (id, { password, removePassword }) => {
       const stored = findDraft(id)
       const slug = id.replaceAll('-', '').slice(0, 12)
       const url = publicUrl(slug)
-      letters.set(id, { ...stored, status: 'published', url })
+      const hasPassword = Boolean(password) || (stored.hasPassword && !removePassword)
+      letters.set(id, { ...stored, status: 'published', url, hasPassword })
       return { slug, url }
+    },
+    reopen: async (id) => {
+      letters.set(id, { ...find(id), status: 'draft' })
     },
     uploadPhoto: async (_letterId, photo) => {
       const photoId = crypto.randomUUID()
