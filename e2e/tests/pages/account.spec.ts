@@ -29,7 +29,7 @@ test('someone new creates an account, leaves and comes back to their letters', a
     await button('Texto vacío: ¿Para quién es?').click()
     await field('Texto').fill(`Querido Teo, ${LOG_MARKER}:`)
     await button('Listo').click()
-    await expect(page.getByRole('status')).toHaveText('Guardada')
+    await expect(page.getByRole('status')).toHaveText('Guardada en tu cuenta')
   })
 
   await test.step('leave', async () => {
