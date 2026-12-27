@@ -406,6 +406,49 @@ describe('editing a published letter', () => {
     expect((await storage.load(id)).letter.elements).toHaveLength(1)
   })
 
+  describe('that another device published while this one had a change on its way', () => {
+    const other: Letter = { ...letter, sheetRatio: 3 }
+
+    async function openPublishedElsewhere() {
+      const { wrapper, storage, id } = await openLetter()
+      await press('Sticker: Hoja')
+      await key('Delete')
+      await storage.save(id, other)
+      await storage.publish(id, {})
+      await settle()
+      expect(wrapper.text()).toContain('Tu carta está lista')
+      await reopen()
+      expect(wrapper.get('h1').text()).toBe('Hay dos versiones de esta carta')
+      return { wrapper, storage, id }
+    }
+
+    it.each([
+      ['leaving', (wrapper: VueWrapper) => wrapper.unmount()],
+      ['coming back to the tab', () => document.dispatchEvent(new Event('visibilitychange'))],
+    ])('replaces nothing by itself when %s', async (_, act) => {
+      const { wrapper, storage, id } = await openPublishedElsewhere()
+
+      act(wrapper)
+      await settle()
+
+      expect((await storage.load(id)).letter).toEqual(other)
+    })
+
+    it.each([
+      ['La de este dispositivo', { sheetRatio: 2, elements: [{}] }],
+      ['La que se guardó después', other],
+    ])('keeps the one that its author chooses: %s', async (choice, expected) => {
+      const { wrapper, storage, id } = await openPublishedElsewhere()
+
+      await press(choice)
+      await settle()
+      wrapper.unmount()
+      await settle()
+
+      expect((await storage.load(id)).letter).toMatchObject(expected)
+    })
+  })
+
   it('stays published when it could not go back to draft', async () => {
     const { wrapper, storage } = await openPublished()
     vi.spyOn(storage, 'reopen').mockRejectedValueOnce(new StorageError('offline'))

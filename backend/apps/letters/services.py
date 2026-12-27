@@ -12,7 +12,7 @@ from shared.errors import Problem
 from shared.text import is_storable
 
 from . import selectors
-from .content import NOT_STORABLE, beginning_of, problems_in, size_of
+from .content import NOT_STORABLE, beginning_of, photo_ids_in, problems_in, size_of
 from .errors import (
     AlreadyPublished,
     InvalidLetter,
@@ -117,6 +117,11 @@ def open_letter(slug: str, permit: str | None) -> Letter:
     if not is_open(letter, permit):
         raise LetterLocked
     return letter
+
+
+def photos_shown_in(letter: Letter) -> set[str]:
+    """One that was taken out of the letter is still its author's, but not of whoever reads it."""
+    return photo_ids_in(letter.content)
 
 
 def unlock(slug: str, password: str) -> tuple[Letter, str]:

@@ -3,6 +3,8 @@ import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { api } from '@/shared/api'
+import { createDeviceBackup, NEW_LETTER } from '../storage/device-backup'
+import type { LetterStorage } from '../storage/types'
 import EditorPage from './EditorPage.vue'
 import LettersPage from './LettersPage.vue'
 
@@ -68,6 +70,18 @@ it('asks to sign in again when the session ended, on a device that knows who is 
   const { router } = await open('/mis-cartas/nueva')
 
   expect(router.currentRoute.value.path).toBe('/entrar')
+})
+
+it('does not open the copies that another account left on this device', async () => {
+  localStorage.setItem('micartita:account', 'eva@example.com')
+  const letter = { schemaVersion: 1, theme: { id: 'flores-prensadas', version: 1 }, sheetRatio: 2, elements: [] } as const
+  const copy = { letter: { ...letter, elements: [] }, basedOn: null, pendingPhotos: [] }
+  createDeviceBackup('eva@example.com').write(NEW_LETTER, copy)
+
+  const { page } = await open('/mis-cartas/nueva')
+
+  const { storage } = page.getComponent(LetterEditor).vm.$attrs as { storage: LetterStorage }
+  expect(storage.backup!.read(NEW_LETTER)).toBeNull()
 })
 
 it('takes a published letter back to the editor', async () => {

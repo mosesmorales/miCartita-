@@ -19,17 +19,16 @@ const storage = shallowRef<LetterStorage>()
 let left = false
 onBeforeUnmount(() => (left = true))
 
-/** Nobody writes a letter that could not be saved. Whoever used this device last starts right
- * away, also without a connection, while the page finds out if the session is still open. */
+/** Nobody writes a letter that could not be saved, nor opens the copies of another account. Without
+ * a connection it is enough to know who used this device last. */
 async function prepare() {
-  if (store.owner) storage.value = createApiStorage(store.owner)
   await store.load()
   if (left) return
   if (store.account === null) {
     await router.replace(signInPath(router.currentRoute.value.fullPath))
     return
   }
-  storage.value ??= createApiStorage(store.owner)
+  storage.value = createApiStorage(store.owner)
 }
 void prepare()
 

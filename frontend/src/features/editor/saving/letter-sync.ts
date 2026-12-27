@@ -182,7 +182,17 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
     }
   }
 
+  /** Opening starts over. What was pending is in the copy on this device, and sending it later
+   * could replace what another device published meanwhile. */
+  function startOver() {
+    autosave.discard()
+    latest = null
+    saved = true
+    if (!closed) options.onState({ status: 'saved' })
+  }
+
   async function open(id: string | null): Promise<OpenedLetter> {
+    startOver()
     letterId = id
     const copy = backup?.read(id ?? NEW_LETTER) ?? null
     if (id === null) {
@@ -204,7 +214,8 @@ export function createLetterSync(options: LetterSyncOptions): LetterSync {
 
     remember(stored)
     if (stored.status === 'published') {
-      backup?.remove(id)
+      // With another change here, going back to draft asks which one to keep.
+      if (copy && isSameLetter(copy.letter, stored.letter)) backup?.remove(id)
       return { kind: 'published', stored }
     }
     if (!copy) return { kind: 'draft', letter: stored.letter, restored: false }
