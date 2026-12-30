@@ -171,6 +171,19 @@ describe('decorations', () => {
     })
   })
 
+  it('narrows the papers down to an occasion', async () => {
+    const { storage, id, wrapper } = await openLetter()
+
+    await press('Papel')
+    await press('Navidad')
+    const papers = wrapper.get('[aria-label="Tema"]').findAll('button')
+    expect(papers.map((paper) => paper.text())).toEqual(['Dulce Navidad', 'Nochebuena', 'Pino nevado'])
+
+    await press('Nochebuena')
+    await settle()
+    expect((await storage.load(id)).letter).toMatchObject({ theme: { id: 'nochebuena' } })
+  })
+
   it('decorates on its own and takes it back without touching the rest', async () => {
     const { saved } = await openLetter()
     await press('Decorar')
