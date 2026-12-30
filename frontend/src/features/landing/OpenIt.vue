@@ -32,9 +32,12 @@ function close() {
 const section = useTemplateRef('section')
 const isNear = useArrival(section, '60% 0px')
 
+/** Every paper brings its own font, so none of them downloads until someone comes near. */
 function swatch({ kit: { theme, textureUrl } }: (typeof papers)[number]) {
+  const colors = { color: theme.ink, backgroundColor: theme.paper.color }
+  if (!isNear.value) return colors
   return {
-    color: theme.ink,
+    ...colors,
     background: `url("${textureUrl}") 50% / 12rem, ${theme.paper.color}`,
     fontFamily: `"${theme.font}", cursive`,
   }
@@ -52,16 +55,18 @@ function swatch({ kit: { theme, textureUrl } }: (typeof papers)[number]) {
 
         <fieldset>
           <legend>Papel</legend>
-          <label v-for="option in papers" :key="option.id">
-            <input
-              v-model="chosenId"
-              type="radio"
-              name="paper"
-              :value="option.id"
-              @change="isOpen = false"
-            />
-            <span :style="swatch(option)">{{ option.kit.theme.name }}</span>
-          </label>
+          <div class="papers">
+            <label v-for="option in papers" :key="option.id">
+              <input
+                v-model="chosenId"
+                type="radio"
+                name="paper"
+                :value="option.id"
+                @change="isOpen = false"
+              />
+              <span :style="swatch(option)">{{ option.kit.theme.name }}</span>
+            </label>
+          </div>
         </fieldset>
       </div>
 
@@ -113,18 +118,28 @@ h2 {
 }
 
 fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  min-width: 0;
   margin: 1.5rem 0 0;
   padding: 0;
   border: 0;
 }
 
 legend {
-  margin-bottom: 0.625rem;
   padding: 0;
   font-weight: 600;
+}
+
+/* Three rows to swipe through, so that the envelope stays close to the papers. */
+.papers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  gap: 0.75rem;
+  margin: 0 -1.5rem;
+  padding: 0.625rem 1.5rem 1rem;
+  overflow-x: auto;
+  scroll-padding: 0 1.5rem;
+  scrollbar-width: none;
 }
 
 label {
@@ -148,6 +163,7 @@ label span {
   min-height: 3rem;
   padding: 0 1rem;
   font-size: 1.25rem;
+  white-space: nowrap;
   box-shadow: 0 1px 2px rgb(0 0 0 / 24%), 0 4px 12px rgb(0 0 0 / 18%);
 }
 
@@ -214,6 +230,14 @@ input:focus-visible + span {
 
   .words p {
     font-size: 1.25rem;
+  }
+
+  .papers {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0.625rem 0 0;
+    overflow: visible;
   }
 
   .screen {
