@@ -4,7 +4,12 @@ import type { Letter } from '@/shared/contracts'
 import { LetterCanvas } from '@/shared/letter-canvas'
 import type { ThemeKit } from '@/shared/themes'
 import EnvelopeStage from './EnvelopeStage.vue'
-import FoldedFlap from './FoldedFlap.vue'
+import FoldedSheet from './opening/FoldedSheet.vue'
+import { foldOf } from './opening/folds'
+import RolledSheet from './opening/RolledSheet.vue'
+import MoteBurst from './scene/MoteBurst.vue'
+import { sceneOf } from './scene/scenes'
+import { play, playOf, stickOnScroll } from './sticker-play'
 
 const props = defineProps<{
   letter: Letter
@@ -30,23 +35,32 @@ const FADING_MS = 700
 /** Many people tap twice. The second tap must not skip what the first one started. */
 const DOUBLE_TAP_MS = 500
 
+/** Bursts that are kept on the letter. An old one is over, and shows nothing. */
+const MOST_SPARKS = 4
+
+/** Thickness of a rolled letter, as a share of its width. */
+const ROLL = 0.13
+
 const phase = ref<'sealed' | 'opening' | 'fading' | 'open'>('sealed')
+const isSkipped = ref(false)
 const stage = useTemplateRef('stage')
 const sheet = useTemplateRef('sheet')
 
-/** Folded, the letter has to fit in an envelope that is 0.7 times as tall as it is wide. */
-const panels = computed(() => Math.max(1, Math.ceil(props.letter.sheetRatio / 0.7)))
-/** Three are enough to fill a screen. The rest of a very long letter is out of sight by then. */
-const flaps = computed(() => Math.min(panels.value - 1, 3))
+const scene = computed(() => sceneOf(props.theme.theme))
+const fold = computed(() => foldOf(scene.value.opening, props.letter.sheetRatio))
+const isPacked = computed(() => phase.value === 'sealed' || phase.value === 'opening')
 
 const packet = ref({ scale: 0.5, inside: 0, out: 0 })
 
 const look = computed(() => {
   const { theme, textureUrl } = props.theme
+  const { panels, base, up, down } = fold.value
   return {
     '--ratio': props.letter.sheetRatio,
-    '--panels': panels.value,
-    '--flaps': flaps.value,
+    '--panels': panels,
+    '--base': base,
+    '--shown': up + down + 1,
+    '--roll': `calc(var(--sheet-w) * ${ROLL})`,
     '--paper': `url("${textureUrl}") 0 0 / 88%, ${theme.paper.color}`,
     '--scale': packet.value.scale,
     '--inside': `${packet.value.inside}px`,
@@ -59,16 +73,20 @@ function tuck() {
   const envelope = stage.value?.envelope
   if (!envelope || !sheet.value?.offsetHeight) return
   const { offsetTop, offsetWidth, offsetHeight } = sheet.value
-  const height = offsetHeight / panels.value
+  const isRolled = scene.value.opening === 'scroll'
+  const height = isRolled ? offsetWidth * ROLL : offsetHeight / fold.value.panels
   const scale = 0.94 * Math.min(envelope.offsetWidth / offsetWidth, envelope.offsetHeight / height)
+  // From the top of the sheet to the top of what comes out, once it is that small.
+  const above = fold.value.base * height * scale
   const inside = envelope.offsetTop + (envelope.offsetHeight - height * scale) / 2
-  const out = Math.max(8, envelope.offsetTop - height * scale * 0.85)
-  packet.value = { scale, inside: inside - offsetTop, out: Math.min(0, out - offsetTop) }
+  const out = Math.max(8, envelope.offsetTop - height * scale * (isRolled ? 1.7 : 0.85))
+  packet.value = { scale, inside: inside - above - offsetTop, out: Math.min(inside, out) - above - offsetTop }
 }
 
 let resizes: ResizeObserver | undefined
 let timer: number | undefined
 let startedAt = 0
+let stopWaiting: (() => void) | undefined
 
 onMounted(() => {
   tuck()
@@ -82,18 +100,25 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizes?.disconnect()
+  stopWaiting?.()
   window.clearTimeout(timer)
 })
 
+function wantsCalm(): boolean {
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+}
+
 function open() {
-  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const calm = wantsCalm()
   phase.value = calm ? 'fading' : 'opening'
   startedAt = performance.now()
   timer = window.setTimeout(finish, calm ? FADING_MS : OPENING_MS)
 }
 
 function skip() {
-  if (performance.now() - startedAt > DOUBLE_TAP_MS) finish()
+  if (performance.now() - startedAt < DOUBLE_TAP_MS) return
+  isSkipped.value = true
+  finish()
 }
 
 async function finish() {
@@ -102,7 +127,32 @@ async function finish() {
   await nextTick()
   // The button that had the focus is gone. From here, a screen reader reads the letter.
   sheet.value?.focus({ preventScroll: true })
+  if (sheet.value && !wantsCalm()) {
+    stopWaiting = stickOnScroll(sheet.value.querySelectorAll<HTMLElement>('[data-type="sticker"]'))
+  }
   emit('opened')
+}
+
+/** What jumps out of the stickers that were touched, from 0 to 1 of the sheet. */
+const sparks = ref<{ id: number; x: number; y: number }[]>([])
+let lastSpark = 0
+
+/** The stickers are only decoration, so this is a surprise, and nobody needs it to read the letter. */
+function touch({ clientX, clientY }: MouseEvent) {
+  if (phase.value !== 'open' || !sheet.value || wantsCalm()) return
+  // Who selects a piece of the text also ends with a click.
+  if (window.getSelection()?.isCollapsed === false) return
+  // A text can be over the sticker, and it lets the touch through.
+  const box = document
+    .elementsFromPoint(clientX, clientY)
+    .find((element) => element.matches('.sticker'))
+    ?.closest<HTMLElement>('[data-element-id]')
+  const element = props.letter.elements[Number(box?.dataset.elementId)]
+  const image = box?.querySelector<HTMLElement>('.sticker')
+  if (!image || element?.type !== 'sticker' || !play(image, playOf(element.sticker))) return
+  const { left, top, width, height } = sheet.value.getBoundingClientRect()
+  sparks.value.push({ id: ++lastSpark, x: (clientX - left) / width, y: (clientY - top) / height })
+  if (sparks.value.length > MOST_SPARKS) sparks.value.shift()
 }
 </script>
 
@@ -119,22 +169,36 @@ async function finish() {
       <article
         ref="sheet"
         class="letter"
-        :class="phase"
+        :class="[phase, scene.opening, { skipped: isSkipped }]"
         :style="look"
         :inert="phase !== 'open'"
         tabindex="-1"
         aria-label="Carta"
+        @click="touch"
       >
         <div class="shadow" />
         <LetterCanvas class="whole" v-bind="{ letter, theme, photoUrl }" />
-        <div v-if="flaps && (phase === 'sealed' || phase === 'opening')" class="folded" aria-hidden="true">
-          <FoldedFlap v-bind="{ letter, theme, photoUrl }" :index="1" :last="flaps" />
-        </div>
+        <template v-if="isPacked">
+          <RolledSheet v-if="scene.opening === 'scroll'" v-bind="{ letter, theme, photoUrl }" />
+          <FoldedSheet
+            v-else-if="fold.up + fold.down"
+            v-bind="{ letter, theme, photoUrl, fold }"
+            :zigzag="scene.opening === 'accordion'"
+          />
+        </template>
+        <MoteBurst
+          v-for="{ id, x, y } in sparks"
+          :key="id"
+          :style="{ '--burst-x': `${x * 100}%`, '--burst-y': `${y * 100}%` }"
+          :flurry="scene.burst"
+          :amount="9"
+          :seed="id"
+        />
       </article>
     </template>
 
     <button v-if="phase === 'sealed'" class="seal" type="button" @click="open">
-      Toca el sello para abrir la carta
+      <span>Toca el sello para abrir la carta</span>
     </button>
     <button v-else-if="phase === 'opening'" class="skip" type="button" @click="skip">
       <span>Saltar</span>
@@ -166,7 +230,8 @@ async function finish() {
   inset: 0;
   background: rgb(0 0 0 / 20%);
   box-shadow: 0 1px 3px 1px rgb(0 0 0 / 12%), 0 8px 28px 2px rgb(0 0 0 / 20%);
-  transform-origin: top;
+  /* So that, folded, it is as tall as the base and under it. */
+  transform-origin: 50% calc(var(--base) * 100% / max(1, var(--panels) - 1));
 }
 
 /* Marks of the folds, once it is open. */
@@ -179,28 +244,40 @@ async function finish() {
   opacity: 0;
 }
 
+/* A parchment has none, but its ends stay a little curled. */
+.letter.scroll::after {
+  background:
+    linear-gradient(rgb(0 0 0 / 16%), rgb(255 255 255 / 16%) 0.9rem, transparent 2.2rem),
+    linear-gradient(0deg, rgb(0 0 0 / 20%), rgb(255 255 255 / 14%) 1rem, transparent 2.6rem);
+}
+
 .letter.open::after {
   opacity: 1;
   transition: opacity 600ms;
 }
 
-.folded {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(100% / var(--panels));
-  perspective: 1400px;
-  perspective-origin: 50% calc(var(--stage) / 2);
-}
-
 .sealed,
 .opening {
-  /* Folded, only the top of the letter is under the flaps. */
+  /* Folded, only the base is under the flaps. */
   .whole {
-    clip-path: inset(-5% -10% calc(100% - 100% / var(--panels)) -10%);
+    clip-path: inset(
+      calc(var(--base) * 100% / var(--panels)) -10%
+        calc(100% - (var(--base) + 1) * 100% / var(--panels))
+    );
   }
 
   .shadow {
     transform: scaleY(calc(1 / var(--panels)));
+  }
+
+  &.scroll {
+    .whole {
+      visibility: hidden;
+    }
+
+    .shadow {
+      transform: scaleY(0);
+    }
   }
 }
 
@@ -216,16 +293,8 @@ async function finish() {
     animation: grow var(--opening) both;
   }
 
-  /* The flaps share the last 44% of the time, and each starts before the one above lands. */
-  :deep(.flap) {
-    --turn: calc(var(--opening) * 0.44 / (1 + 0.55 * (var(--flaps) - 1)));
-    --wait: calc(var(--opening) * 0.56 + (var(--index) - 1) * 0.55 * var(--turn));
-
-    animation: unfold var(--turn) var(--wait) cubic-bezier(0.45, 0, 0.35, 1) both;
-  }
-
-  :deep(.flap > .shade) {
-    animation: catch-light var(--turn) var(--wait) both;
+  &.scroll .shadow {
+    animation-name: grow-from-nothing;
   }
 }
 
@@ -252,16 +321,15 @@ async function finish() {
   }
 }
 
-@keyframes unfold {
-  to {
-    transform: rotateX(0deg);
-  }
-}
-
-@keyframes catch-light {
+@keyframes grow-from-nothing {
   0%,
-  50% {
-    opacity: 0.24;
+  60% {
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  98%,
+  100% {
+    transform: none;
   }
 }
 
@@ -272,6 +340,103 @@ async function finish() {
 @keyframes appear {
   from {
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each thing is put on the letter as soon as the paper under it is flat. */
+  .opening,
+  .open:not(.skipped) {
+    :deep([data-type]) {
+      --flat: calc(var(--opening) * (0.64 + 0.36 * min(1, var(--y) * var(--panels) / var(--shown))));
+    }
+
+    :deep([data-type='sticker']) {
+      animation: stick 520ms var(--flat) backwards;
+    }
+
+    :deep(.tape) {
+      transform-origin: 0 50%;
+      animation: lay 420ms var(--flat) cubic-bezier(0.3, 0, 0.2, 1) backwards;
+    }
+
+    :deep(.picture) {
+      animation: develop 2.4s var(--flat) backwards;
+    }
+  }
+
+  .seal span {
+    animation: appear 600ms 900ms both;
+  }
+
+  .open :deep(.sticker),
+  .open :deep(.photo) {
+    transition: 260ms cubic-bezier(0.2, 0.6, 0.4, 1);
+    transition-property: scale, rotate, translate;
+  }
+
+  /* With a mouse, things come off the paper a little. */
+  @media (hover: hover) {
+    .open :deep(.sticker:hover) {
+      translate: 0 -4%;
+      rotate: -3deg;
+      scale: 1.07;
+    }
+
+    .open :deep(.photo:hover) {
+      translate: 0 -1.5%;
+      scale: 1.025;
+    }
+  }
+}
+
+.open :deep(.sticker) {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* A sticker that was touched lets go of a few small things. */
+.letter > .burst {
+  --reach: 5.5rem;
+  --burst-wait: 0ms;
+}
+
+/* From a hand to the paper. */
+@keyframes stick {
+  0% {
+    opacity: 0;
+    scale: 1.7;
+    translate: 0 -14%;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  46% {
+    opacity: 1;
+    scale: 0.93;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  70% {
+    scale: 1.04;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes lay {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Like the photo of an instant camera. */
+@keyframes develop {
+  from {
+    filter: brightness(1.7) contrast(0.35) sepia(0.7);
+    opacity: 0.25;
   }
 }
 

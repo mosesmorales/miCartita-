@@ -2,8 +2,9 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { exampleLetters, examplePhotoUrl } from '@/shared/contracts'
-import { getTheme } from '@/shared/themes'
+import { getLatestThemes, getTheme } from '@/shared/themes'
 import LetterReveal from './LetterReveal.vue'
+import { sceneOf } from './scene/scenes'
 
 const letter = exampleLetters[0]!
 
@@ -106,6 +107,45 @@ describe('LetterReveal', () => {
     const page = reveal({ letter: { ...letter, sheetRatio } })
 
     expect(page.findAll('.folded .blank')).toHaveLength(flaps)
+  })
+
+  it.each(['roll', 'accordion', 'window', 'scroll'])('leaves the text only once after a %s', async (opening) => {
+    const kit = getLatestThemes().find(({ theme }) => sceneOf(theme).opening === opening)!
+    const page = reveal({ theme: kit })
+    const texts = letter.elements.filter(({ type }) => type === 'text').length
+    expect(page.findAll('[aria-hidden="true"] p').length).toBeGreaterThan(0)
+
+    await seal(page)!.trigger('click')
+    await pass(4000)
+    expect(page.findAll('p')).toHaveLength(texts)
+  })
+
+  it('leaves people alone with the letter soon after it opens', async () => {
+    const page = reveal()
+    expect(page.findAll('.air').length).toBeGreaterThan(0)
+
+    await seal(page)!.trigger('click')
+    await pass(4000)
+    await pass(5000)
+    expect(page.find('.air').exists()).toBe(false)
+    expect(page.find('.burst').exists()).toBe(false)
+  })
+
+  it('lets small things go when someone touches a sticker, and only then', async () => {
+    const page = reveal()
+    await seal(page)!.trigger('click')
+    await pass(4000)
+    const sticker = page.get('.whole .sticker').element
+    const text = page.get('.whole .text').element
+    const touch = async (...under: Element[]) => {
+      document.elementsFromPoint = () => under
+      await page.get('article').trigger('click')
+    }
+
+    await touch(text)
+    expect(page.find('article > .burst').exists()).toBe(false)
+    await touch(text, sticker)
+    expect(page.findAll('article > .burst')).toHaveLength(1)
   })
 
   it('stops the clock when someone leaves in the middle', async () => {
