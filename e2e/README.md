@@ -29,6 +29,8 @@ Vercel agrega dos cosas que tu computadora no tiene, y las pruebas las toman en 
 
 En tu computadora, SQLite atiende una escritura a la vez y se queja si llegan varias juntas. Agrega `--workers=1`, o usa Postgres con `DATABASE_URL`.
 
+Si una prueba falla en GitHub, la corrida guarda por 14 días un archivo `punta-a-punta-…` con la traza: cada paso, la pantalla y las peticiones. Descárgalo y ábrelo con `npx playwright show-trace <carpeta>/trace.zip`.
+
 ## Guiones
 
 ### 1. De la carta en blanco a la carta leída

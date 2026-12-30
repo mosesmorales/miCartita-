@@ -158,6 +158,15 @@ jobs:
       - name: Mostrar los registros si algo falla
         if: failure()
         run: tail -n 200 "$RUNNER_TEMP"/backend.log "$RUNNER_TEMP"/frontend.log
+      # Anyone can download it, and it only has invented letters and the account made for this run.
+      - name: Guardar lo que hizo la página si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: punta-a-punta-${{ github.run_attempt }}
+          path: e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
       # Every text and password of these tests carries this mark. See e2e/README.md.
       - name: Comprobar que los registros no guardan cartas ni claves
         run: |
