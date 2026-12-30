@@ -1,0 +1,26 @@
+{
+  "id": "flores-prensadas",
+  "version": 3,
+  "name": "Flores prensadas",
+  "paper": { "color": "#FBF3E4", "texture": "algodon.svg" },
+  "ink": "#4A2C2A",
+  "accent": "#B5543F",
+  "font": "Caveat",
+  "stickers": [
+    "margarita", "hoja", "sello-cera", "corona-flores",
+    "amapola", "pensamiento", "nomeolvides", "trebol",
+    "peonia", "lavanda-seca", "helecho", "eucalipto",
+    "diente-leon", "cosmos", "anemona", "violeta",
+    "campanilla", "espigas", "setas", "mariposa-prensada",
+    "pluma", "ginkgo", "frasco-flores", "ramillete",
+    "mimosa", "etiqueta-botanica", "corazon-petalos", "magnolia"
+  ],
+  "tape": "washi-cuadros",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "margarita",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

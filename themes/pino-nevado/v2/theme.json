@@ -1,0 +1,26 @@
+{
+  "id": "pino-nevado",
+  "version": 2,
+  "name": "Pino nevado",
+  "paper": { "color": "#173A2C", "texture": "nieve.svg" },
+  "ink": "#FBF1D9",
+  "accent": "#C8413B",
+  "font": "Courgette",
+  "stickers": [
+    "pino", "copo", "pareja-nevada", "esfera-nevada",
+    "reno", "guantes", "corazones-dorados", "luces",
+    "cabana", "trineo", "esquis", "patines",
+    "bufanda", "gorro-lana", "oso-polar", "pinguino-esquiador",
+    "conejo-nieve", "zorrito-nieve", "buho-nevado", "muneco-nieve",
+    "montana", "teleferico", "fogata", "termo",
+    "farol-nieve", "iglu", "cafe-montana", "oso-pardo"
+  ],
+  "tape": "washi-nordico",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "pino",
+    "frame": "borde-redondeado",
+    "label": { "color": "#FAF3E1", "ink": "#173A2C" }
+  }
+}

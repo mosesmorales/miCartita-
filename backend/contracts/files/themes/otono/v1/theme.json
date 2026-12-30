@@ -1,0 +1,24 @@
+{
+  "id": "otono",
+  "version": 1,
+  "name": "Otoño",
+  "paper": { "color": "#FBE3BE", "texture": "hojarasca.svg" },
+  "ink": "#5A2410",
+  "accent": "#A83E16",
+  "font": "Gloria Hallelujah",
+  "stickers": [
+    "hoja-arce", "hoja-roble", "calabaza", "ardilla",
+    "erizo-hojas", "hongos-bosque", "zorrito-bufanda", "cobija-libro",
+    "tarta-manzana", "manzana", "paraguas-hojas", "botas-otono",
+    "bellotas", "sueter", "te-canela", "buho-otono",
+    "fogata-otono", "cesta-cosecha", "corona-otono", "espantapajaros"
+  ],
+  "tape": "washi-hojas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "calabaza",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

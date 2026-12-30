@@ -1,0 +1,24 @@
+{
+  "id": "si-acepto",
+  "version": 1,
+  "name": "Sí, acepto",
+  "paper": { "color": "#F7F1E8", "texture": "lino-eucalipto.svg" },
+  "ink": "#33473A",
+  "accent": "#8A5A14",
+  "font": "Niconne",
+  "stickers": [
+    "campanas-boda", "eucalipto-boda", "anillos-boda", "pastel-boda",
+    "ramo-novia", "novios", "copas-brindis", "arco-flores",
+    "palomas", "carta-boda", "zapatilla", "auto-boda",
+    "velas-boda", "confeti-corazones", "candado-amor", "liston-corazon",
+    "osos-boda", "luna-miel", "marco-amor", "arbol-corazones"
+  ],
+  "tape": "washi-eucalipto",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "anillos-boda",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "navidad-dulce",
+  "version": 2,
+  "name": "Dulce Navidad",
+  "paper": { "color": "#FBE1E2", "texture": "azucar.svg" },
+  "ink": "#6E1A2C",
+  "accent": "#C93A45",
+  "font": "Sofia",
+  "stickers": [
+    "galleta", "chocolate", "corazones", "jengibres",
+    "regalo", "carta", "paleta", "bota",
+    "casita-jengibre", "malvaviscos", "cupcake-navidad", "dona-navidad",
+    "tronco", "tren-dulce", "galletas-leche", "caramelos",
+    "gomitas", "pretzel", "macarrones", "algodon",
+    "gorro-santa", "pinguino", "oso-dulce", "bola-nieve-dulce",
+    "manopla", "rodillo", "corazon-menta", "cafe-menta"
+  ],
+  "tape": "washi-caramelo",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "galleta",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}

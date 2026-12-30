@@ -1,0 +1,26 @@
+{
+  "id": "papel-picado",
+  "version": 2,
+  "name": "Papel picado",
+  "paper": { "color": "#FFF6D6", "texture": "serpentinas.svg" },
+  "ink": "#3B2A6B",
+  "accent": "#B8286F",
+  "font": "Mali",
+  "stickers": [
+    "pastel", "panquecito", "globos", "pinata",
+    "banderines", "gorrito", "helado", "confeti",
+    "corona-cumple", "guitarra", "maracas", "sombrero",
+    "trompeta", "taco", "churros", "elote",
+    "regalo-fiesta", "velas-cumple", "palomitas", "agua-fresca",
+    "gelatina", "flor-papel", "perrito-fiesta", "bocina",
+    "loteria", "serpentinas", "tarjeta-fiesta", "pinata-burrito"
+  ],
+  "tape": "washi-papel-picado",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "pastel",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}

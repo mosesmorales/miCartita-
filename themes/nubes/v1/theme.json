@@ -1,0 +1,24 @@
+{
+  "id": "nubes",
+  "version": 1,
+  "name": "Entre nubes",
+  "paper": { "color": "#E6EDFC", "texture": "cielo-pastel.svg" },
+  "ink": "#34406E",
+  "accent": "#B0446C",
+  "font": "Delius",
+  "stickers": [
+    "globo-nubes", "luna-dormida", "nube", "ciguena",
+    "chupon", "biberon", "sonaja", "carriola",
+    "arcoiris", "patito-hule", "elefantito", "bloques",
+    "zapatitos", "mameluco", "ovejita-nube", "movil-cuna",
+    "osito-nube", "avioneta-bebe", "sol-nube", "huellitas-pies"
+  ],
+  "tape": "washi-nubes",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "nube",
+    "frame": "borde-redondeado",
+    "label": null
+  }
+}

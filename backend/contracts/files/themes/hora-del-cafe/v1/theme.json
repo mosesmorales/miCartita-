@@ -1,0 +1,24 @@
+{
+  "id": "hora-del-cafe",
+  "version": 1,
+  "name": "Hora del café",
+  "paper": { "color": "#F6E7D6", "texture": "cafetal.svg" },
+  "ink": "#4A2618",
+  "accent": "#A8481F",
+  "font": "Grand Hotel",
+  "stickers": [
+    "taza-cafe", "croissant", "concha-pan", "grano-cafe",
+    "cafetera-italiana", "dona", "capuchino-gato", "churros-choco",
+    "tetera", "rebanada-pay", "libro-cafe", "molinillo",
+    "frappe", "pay-limon", "pan-corazon", "gafas-periodico",
+    "tarro-galletas", "cubos-azucar", "cucharita", "bolsa-cafe"
+  ],
+  "tape": "washi-cafe",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "pan-corazon",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}
