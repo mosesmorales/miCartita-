@@ -18,6 +18,8 @@ const props = defineProps<{
   height?: string
   /** Without the light on the desk, for a page that goes on around it with the same color. */
   plain?: boolean
+  /** The envelope was already on the desk, so it does not come again, and nobody visits it. */
+  settled?: boolean
 }>()
 
 const slots = defineSlots<{
@@ -37,6 +39,7 @@ defineExpose({ envelope })
 const scene = computed(() => sceneOf(props.theme.theme))
 const visitorUrl = computed(() => {
   const { visitor } = scene.value
+  if (props.settled) return undefined
   // The first version of a theme may not have the sticker yet.
   return visitor && props.theme.stickerUrls[visitor.sticker]
 })
@@ -87,7 +90,7 @@ function rest() {
   <div class="frame">
     <div
       class="stage"
-      :class="[state, scene.arrival, { plain, full: $slots.letter && state !== 'gone' }]"
+      :class="[state, settled ? 'settled' : scene.arrival, { plain, full: $slots.letter && state !== 'gone' }]"
       :style="look"
       @pointermove="follow"
       @pointerleave="rest"
@@ -205,6 +208,11 @@ function rest() {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The envelope was there without them. */
+  .settled .around {
+    animation: join 900ms both;
+  }
+
   /* It leans towards the mouse, like something that is really there. */
   .rig {
     transition: transform 300ms cubic-bezier(0.2, 0.6, 0.4, 1);
@@ -234,6 +242,12 @@ function rest() {
   /* A tilt every now and then, so that people notice the seal. */
   .sealed.full :deep(.wax) {
     animation: invite 5s 2.4s infinite;
+  }
+}
+
+@keyframes join {
+  from {
+    opacity: 0;
   }
 }
 

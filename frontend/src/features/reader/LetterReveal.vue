@@ -9,7 +9,7 @@ import { foldOf } from './opening/folds'
 import RolledSheet from './opening/RolledSheet.vue'
 import MoteBurst from './scene/MoteBurst.vue'
 import { sceneOf } from './scene/scenes'
-import { play, playOf, stickOnScroll } from './sticker-play'
+import { play, playOf, pressOnScroll } from './sticker-play'
 
 const props = defineProps<{
   letter: Letter
@@ -86,7 +86,7 @@ function tuck() {
 let resizes: ResizeObserver | undefined
 let timer: number | undefined
 let startedAt = 0
-let stopWaiting: (() => void) | undefined
+let stopWatching: (() => void) | undefined
 
 onMounted(() => {
   tuck()
@@ -100,7 +100,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizes?.disconnect()
-  stopWaiting?.()
+  stopWatching?.()
   window.clearTimeout(timer)
 })
 
@@ -128,7 +128,7 @@ async function finish() {
   // The button that had the focus is gone. From here, a screen reader reads the letter.
   sheet.value?.focus({ preventScroll: true })
   if (sheet.value && !wantsCalm()) {
-    stopWaiting = stickOnScroll(sheet.value.querySelectorAll<HTMLElement>('[data-type="sticker"]'))
+    stopWatching = pressOnScroll(sheet.value.querySelectorAll<HTMLElement>('[data-type="sticker"]'))
   }
   emit('opened')
 }
@@ -163,6 +163,7 @@ function touch({ clientX, clientY }: MouseEvent) {
     :state="phase === 'open' ? 'gone' : phase"
     :height="stageHeight"
     :plain="plain"
+    :settled="openNow"
     :style="{ '--opening': `${OPENING_MS}ms`, '--fading': `${FADING_MS}ms` }"
   >
     <template #letter>

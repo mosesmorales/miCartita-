@@ -97,43 +97,35 @@ export function play(sticker: HTMLElement, name: Play): boolean {
   return true
 }
 
-const STICK: Keyframe[] = [
-  { opacity: 0, scale: 1.7, translate: '0 -14%', easing: 'cubic-bezier(0.5, 0, 0.8, 0.6)' },
-  { opacity: 1, scale: 0.93, translate: '0 0', offset: 0.46, easing: OUT },
-  { opacity: 1, scale: 1.04, translate: '0 0', offset: 0.7, easing: SOFT },
-  { opacity: 1, scale: 1, translate: '0 0' },
+const PRESS: Keyframe[] = [
+  { scale: 1, translate: '0 0', easing: OUT },
+  { scale: 1.24, translate: '0 -9%', offset: 0.32, easing: IN },
+  { scale: 0.93, translate: '0 0', offset: 0.6, easing: OUT },
+  { scale: 1.04, translate: '0 0', offset: 0.8, easing: SOFT },
+  { scale: 1, translate: '0 0' },
 ]
 
 /**
- * The stickers that are below the screen wait, to be stuck in front of whoever scrolls down to them.
- * Returns how to stop waiting, which leaves all of them in place.
+ * The stickers below the screen were put on the letter when nobody was looking, so they are pressed
+ * again in front of whoever scrolls down to them. They are always visible: a browser that never says
+ * that they arrived, a print or a picture of the whole page must not lose any.
+ *
+ * Returns how to stop watching.
  */
-export function stickOnScroll(stickers: Iterable<HTMLElement>): () => void {
+export function pressOnScroll(stickers: Iterable<HTMLElement>): () => void {
   if (typeof IntersectionObserver === 'undefined') return () => {}
-  const waiting = new Map<Element, Animation>()
   const observer = new IntersectionObserver(
     (entries) => {
       const arrived = entries.filter(({ isIntersecting }) => isIntersecting)
       for (const [order, { target }] of arrived.entries()) {
-        const animation = waiting.get(target)
-        if (!animation) continue
-        animation.effect?.updateTiming({ delay: order * 90 })
-        animation.play()
-        waiting.delete(target)
+        target.animate(PRESS, { duration: 640, delay: order * 90 })
         observer.unobserve(target)
       }
     },
     { threshold: 0.4 },
   )
   for (const sticker of stickers) {
-    if (sticker.getBoundingClientRect().top < window.innerHeight) continue
-    const animation = sticker.animate(STICK, { duration: 520, fill: 'backwards' })
-    animation.pause()
-    waiting.set(sticker, animation)
-    observer.observe(sticker)
+    if (sticker.getBoundingClientRect().top >= window.innerHeight) observer.observe(sticker)
   }
-  return () => {
-    observer.disconnect()
-    for (const animation of waiting.values()) animation.cancel()
-  }
+  return () => observer.disconnect()
 }

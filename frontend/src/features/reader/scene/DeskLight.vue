@@ -6,6 +6,9 @@ import type { Light } from './scenes'
 /** What falls on the desk: the shade of some leaves, the sun through a window, small lights. */
 const props = defineProps<{ light: Light }>()
 
+/** Every light counts from the start of the page, so it goes on when another screen takes its place. */
+const since = `${-Math.round(performance.now())}ms`
+
 const spots = computed(() => {
   const { kind, colors } = props.light
   if (kind === 'bokeh') {
@@ -17,7 +20,7 @@ const spots = computed(() => {
 </script>
 
 <template>
-  <div class="light" :class="light.kind" :style="{ '--tone': light.colors[0] }" aria-hidden="true">
+  <div class="light" :class="light.kind" :style="{ '--tone': light.colors[0], '--since': since }" aria-hidden="true">
     <template v-if="light.kind === 'leaves'">
       <svg v-for="side in ['left', 'right']" :key="side" :class="side" viewBox="-40 -40 440 440">
         <path :d="branch" />
@@ -115,7 +118,7 @@ svg {
   top: -4rem;
   left: -5rem;
   transform-origin: 0 0;
-  animation: sway 7s ease-in-out infinite alternate;
+  animation: sway 7s var(--since) ease-in-out infinite alternate;
 }
 
 .right {
@@ -123,7 +126,7 @@ svg {
   bottom: -5rem;
   transform-origin: 100% 100%;
   scale: -1;
-  animation: sway 9s -3s ease-in-out infinite alternate;
+  animation: sway 9s calc(var(--since) - 3s) ease-in-out infinite alternate;
 }
 
 .panes {
@@ -133,7 +136,7 @@ svg {
   fill: var(--tone);
   opacity: 0.5;
   filter: blur(6px);
-  animation: slide 14s ease-in-out infinite alternate;
+  animation: slide 14s var(--since) ease-in-out infinite alternate;
 }
 
 .waves {
@@ -145,7 +148,7 @@ svg {
   stroke-width: 11;
   opacity: 0.34;
   filter: blur(7px);
-  animation: ripple 6s ease-in-out infinite alternate;
+  animation: ripple 6s var(--since) ease-in-out infinite alternate;
 }
 
 .sky {
@@ -166,7 +169,7 @@ svg {
   border-radius: 2px;
   rotate: -32deg;
   opacity: 0;
-  animation: shoot 7s 1.4s infinite;
+  animation: shoot 7s calc(var(--since) + 1.4s) infinite;
 }
 
 .flame {
@@ -174,7 +177,7 @@ svg {
   inset: 8% -30% -20%;
   background: radial-gradient(closest-side, var(--tone), transparent);
   opacity: 0.4;
-  animation: flicker 3.4s ease-in-out infinite;
+  animation: flicker 3.4s var(--since) ease-in-out infinite;
 }
 
 .spot {
@@ -188,14 +191,14 @@ svg {
 
 .bokeh .spot {
   opacity: 0.5;
-  animation: breathe calc(5s + var(--pace) * 5s) calc(var(--x) * -9s) ease-in-out infinite alternate;
+  animation: breathe calc(5s + var(--pace) * 5s) calc(var(--since) - var(--x) * 9s) ease-in-out infinite alternate;
 }
 
 /* Spots of a mirror ball: all of them turn around the same place, over the desk. */
 .disco .spot {
   opacity: 0.6;
   transform-origin: 50% -30rem;
-  animation: orbit calc(16s + var(--pace) * 6s) linear infinite alternate;
+  animation: orbit calc(16s + var(--pace) * 6s) var(--since) linear infinite alternate;
 }
 
 @container (width < 40rem) {

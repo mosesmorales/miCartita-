@@ -98,6 +98,19 @@ describe('LetterReveal', () => {
     expect(isOpen(page)).toBe(true)
   })
 
+  it('leaves the envelope in its place after the password, and brings it otherwise', () => {
+    const garden = getLatestThemes().find(({ theme }) => theme.id === 'jardin')!
+    const { arrival } = sceneOf(garden.theme)
+    const first = reveal({ theme: garden })
+    expect(first.get('.stage').classes()).toContain(arrival)
+    expect(first.find('.visitor').exists()).toBe(true)
+
+    // Whoever has just written the password is looking at the envelope.
+    const unlocked = reveal({ theme: garden, openNow: true })
+    expect(unlocked.get('.stage').classes()).not.toContain(arrival)
+    expect(unlocked.find('.visitor').exists()).toBe(false)
+  })
+
   it.each([
     [0.6, 0],
     [1.4, 1],

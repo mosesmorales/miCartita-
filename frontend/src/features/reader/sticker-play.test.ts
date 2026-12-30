@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { play, playOf, stickOnScroll } from './sticker-play'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { play, playOf, pressOnScroll } from './sticker-play'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -20,66 +20,68 @@ describe('playOf', () => {
 
 function box(top: number) {
   const element = document.createElement('div')
-  const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn(), effect: { updateTiming: vi.fn() } }
   element.getBoundingClientRect = () => ({ top }) as DOMRect
-  element.animate = vi.fn(() => animation as unknown as Animation)
-  return { element, animation }
+  element.animate = vi.fn<Element['animate']>()
+  return element
 }
 
 describe('play', () => {
   it('does not start again while the sticker moves', () => {
-    const { element } = box(0)
-    element.getAnimations = () => []
-    expect(play(element, 'hop')).toBe(true)
+    const sticker = box(0)
+    sticker.getAnimations = () => []
+    expect(play(sticker, 'hop')).toBe(true)
 
-    element.getAnimations = () => [{ id: 'play' } as Animation]
-    expect(play(element, 'hop')).toBe(false)
-    expect(element.animate).toHaveBeenCalledTimes(1)
+    sticker.getAnimations = () => [{ id: 'play' } as Animation]
+    expect(play(sticker, 'hop')).toBe(false)
+    expect(sticker.animate).toHaveBeenCalledTimes(1)
   })
 })
 
-describe('stickOnScroll', () => {
-  let arrive: (...targets: Element[]) => void
-  function stubObserver() {
+describe('pressOnScroll', () => {
+  const watched = new Set<Element>()
+  let arrive: (target: Element) => void
+
+  beforeEach(() => {
+    watched.clear()
     vi.stubGlobal('IntersectionObserver', class {
       constructor(callback: IntersectionObserverCallback) {
-        arrive = (...targets) =>
+        arrive = (target) =>
           callback(
-            targets.map((target) => ({ target, isIntersecting: true }) as IntersectionObserverEntry),
+            [{ target, isIntersecting: true } as IntersectionObserverEntry],
             this as unknown as IntersectionObserver,
           )
       }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
+      observe = (target: Element) => watched.add(target)
+      unobserve = (target: Element) => watched.delete(target)
+      disconnect = () => watched.clear()
     })
-  }
+  })
 
-  it('keeps for later only what is below the screen, and sticks it on arrival', () => {
-    stubObserver()
+  it('presses once what was below the screen, when it arrives', () => {
     const seen = box(100)
     const below = box(5000)
-    stickOnScroll([seen.element, below.element])
-    expect(seen.element.animate).not.toHaveBeenCalled()
-    expect(below.animation.pause).toHaveBeenCalled()
+    pressOnScroll([seen, below])
+    expect([...watched]).toEqual([below])
 
-    arrive(below.element)
-    expect(below.animation.play).toHaveBeenCalledTimes(1)
+    arrive(below)
+    expect(below.animate).toHaveBeenCalledTimes(1)
+    expect(watched.size).toBe(0)
   })
 
-  it('leaves every sticker in its place when it stops', () => {
-    stubObserver()
+  it('never hides a sticker, because it may never arrive', () => {
     const below = box(5000)
-    stickOnScroll([below.element])()
+    pressOnScroll([below])
+    // Nothing touches it while it is out of sight.
+    expect(below.animate).not.toHaveBeenCalled()
 
-    expect(below.animation.cancel).toHaveBeenCalled()
+    arrive(below)
+    const frames = vi.mocked(below.animate).mock.calls[0]![0] as Keyframe[]
+    expect(frames.every((frame) => !('opacity' in frame))).toBe(true)
   })
 
-  it('hides nothing in a browser that cannot tell when they arrive', () => {
-    vi.stubGlobal('IntersectionObserver', undefined)
-    const below = box(5000)
-    stickOnScroll([below.element])
+  it('stops watching when the letter leaves', () => {
+    pressOnScroll([box(5000)])()
 
-    expect(below.element.animate).not.toHaveBeenCalled()
+    expect(watched.size).toBe(0)
   })
 })
