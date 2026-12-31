@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes as accountRoutes } from '@/features/account'
 import { routes as demoRoutes } from '@/features/demo'
 import { routes as editorRoutes } from '@/features/editor'
+import { routes as privacyRoutes } from '@/features/privacy'
 import { api } from '@/shared/api'
 import { getLatestThemes } from '@/shared/themes'
 import { routes as landingRoutes } from '.'
@@ -12,7 +13,7 @@ import LandingPage from './LandingPage.vue'
 
 vi.mock('@/shared/api', () => ({ api: { GET: vi.fn() } }))
 
-const routes = [...landingRoutes, ...accountRoutes, ...editorRoutes, ...demoRoutes]
+const routes = [...landingRoutes, ...accountRoutes, ...editorRoutes, ...demoRoutes, ...privacyRoutes]
 
 /** What the page watches, and what to call when it comes into view. */
 const watched = new Map<Element, () => void>()
@@ -61,6 +62,7 @@ it('says what it is for, and how to begin with and without an account', async ()
     ['Probar sin cuenta', '/demo/editor'],
     ['Crear mi cuenta', '/crear-cuenta'],
     ['Probar sin cuenta', '/demo/editor'],
+    ['Aviso de privacidad', '/privacidad'],
   ])
   expect(api.GET).not.toHaveBeenCalled()
 })

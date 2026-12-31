@@ -24,6 +24,9 @@ onMounted(() => store.loadIfKnown())
       <OpenIt />
       <ClosingNote :kit="kit" />
     </main>
+    <footer>
+      <RouterLink :to="{ name: 'privacy' }">Aviso de privacidad</RouterLink>
+    </footer>
   </div>
 </template>
 
@@ -36,5 +39,15 @@ onMounted(() => store.loadIfKnown())
    letter of the steps stay in place. */
 main {
   overflow-x: clip;
+}
+
+footer {
+  display: grid;
+  justify-items: center;
+  padding: 0 1.25rem 1.5rem;
+}
+
+footer a {
+  padding: 0.75rem;
 }
 </style>

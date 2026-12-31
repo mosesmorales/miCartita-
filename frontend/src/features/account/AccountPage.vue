@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { contact, ShortNotice } from '@/features/privacy'
 import { LetterInEnvelope } from '@/shared/envelope'
 import { getTheme } from '@/shared/themes'
 import { useAccount } from './account'
@@ -92,13 +93,11 @@ async function leave() {
         />
 
         <template v-if="shown === 'sign-up'">
-          <p class="note">
-            Tu correo solo sirve para entrar. No mandamos publicidad.
-          </p>
           <p class="switch">
             ¿Ya tienes cuenta?
             <RouterLink :to="{ name: 'sign-in', query: route.query }">Entra</RouterLink>
           </p>
+          <ShortNotice />
         </template>
         <template v-else>
           <p class="switch">
@@ -107,8 +106,18 @@ async function leave() {
           </p>
           <details>
             <summary>¿Olvidaste tu contraseña?</summary>
-            <p>Todavía no se puede cambiar desde aquí. Pídele una nueva a quien administra miCartita.</p>
+            <p v-if="contact">
+              Todavía no se puede cambiar desde aquí. Escribe a
+              <a :href="`mailto:${contact.email}`">{{ contact.email }}</a> desde el correo de tu
+              cuenta y te ayudamos.
+            </p>
+            <p v-else>
+              Todavía no se puede cambiar desde aquí. Pídele una nueva a quien administra miCartita.
+            </p>
           </details>
+          <p class="switch">
+            <RouterLink :to="{ name: 'privacy' }">Aviso de privacidad</RouterLink>
+          </p>
         </template>
       </div>
 
@@ -171,7 +180,6 @@ h1 {
   margin: -0.5rem 0 0.25rem;
 }
 
-.note,
 .switch {
   margin: 0;
   font-size: 0.9375rem;

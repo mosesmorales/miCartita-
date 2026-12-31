@@ -65,7 +65,7 @@ frontend/src/
     letter-canvas/      el lienzo: el editor y el lector dibujan la carta con él
     envelope/           el sobre y su sello: el lector, la portada y las cuentas
     text/               frases que usan varias páginas
-  features/             landing, account, reader, editor, decorate, qr, demo
+  features/             landing, account, privacy, reader, editor, decorate, qr, demo
 scripts/                sync-contracts.sh
 ```
 
@@ -91,6 +91,8 @@ import-linter y ESLint las revisan, y CI falla si alguna se rompe.
 - Lo que el editor guarda en el navegador lleva el correo de su cuenta, para que dos personas
   puedan usar el mismo celular.
 - Todavía no hay correos: una contraseña olvidada se cambia en `/admin/`.
+- El aviso de privacidad (`features/privacy/`) dice qué se guarda, cuánto tiempo y quién lo recibe.
+  Si un cambio mueve algo de eso, incluida una cookie, corrige el aviso y su fecha en el mismo PR.
 
 ## Contratos y temas
 
@@ -123,6 +125,7 @@ En tu computadora no hace falta ninguna.
 | `BLOB_READ_WRITE_TOKEN` | Vercel | Acceso al almacén privado de las fotos. La crea Vercel al conectarlo. Sin ella, tu computadora las guarda en una carpeta |
 | `E2E_ADMIN_USERNAME` y `E2E_ADMIN_PASSWORD` | Vercel, solo vistas previas | Usuario de prueba que `backend/scripts/migrate.sh` crea en cada vista previa. No existe en producción |
 | `ADMIN_USERNAME` y `ADMIN_PASSWORD` | Vercel, solo producción | Crean tu usuario de `/admin/` en el siguiente despliegue, si todavía no hay ninguno. Después puedes borrarlas |
+| `VITE_CONTACT_NAME`, `VITE_CONTACT_ADDRESS` y `VITE_CONTACT_EMAIL` | Vercel | Quién responde por los datos en el aviso de privacidad. Se ven en el sitio, pero no van en el repositorio, que guarda su historial para siempre. Sin ellas, producción no se publica |
 | `VITE_PUBLIC_BASE_URL` | `frontend/.env` | Dirección que va en los QR. Es pública y va en el repositorio |
 
 Todo lo que empieza con `VITE_` llega al navegador. Nunca pongas ahí un secreto.
