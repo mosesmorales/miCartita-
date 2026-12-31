@@ -12,6 +12,8 @@ export type StorageErrorKind =
   | 'not-found'
   /** The account has no room for one more letter or photo. */
   | 'full'
+  /** The letter takes more than the API accepts. */
+  | 'too-long'
   /** The server understood the request and refused it. */
   | 'rejected'
 
