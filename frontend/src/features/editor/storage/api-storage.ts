@@ -3,12 +3,15 @@ import { api, type ApiError } from '@/shared/api'
 import type { Letter } from '@/shared/contracts'
 
 import { createDeviceBackup } from './device-backup'
-import { StorageError, type StorageErrorKind } from './errors'
+import { StorageError, toStorageError, type StorageErrorKind } from './errors'
 import type { LetterStorage, LetterSummary, StoredLetter } from './types'
 
 /** A request without an answer after this long counts as no connection. */
 const TIMEOUT_MS = 20_000
 const PHOTO_TIMEOUT_MS = 90_000
+
+/** What the API takes from any account: MAX_LETTER_BYTES in the letters app. */
+const MAX_LETTER_BYTES = 64 * 1024
 
 const KINDS: Record<number, StorageErrorKind> = {
   401: 'signed-out',
@@ -53,6 +56,20 @@ async function ask<T>(
   }
 }
 
+/** The API gives the same code to a letter that is too long and to one with something wrong. */
+async function sendLetter<T>(
+  letter: Letter,
+  request: (signal: AbortSignal) => Promise<Answer<T>>,
+): Promise<T> {
+  try {
+    return await send(request)
+  } catch (error) {
+    const bytes = new TextEncoder().encode(JSON.stringify(letter)).length
+    const isTooLong = toStorageError(error).kind === 'rejected' && bytes > MAX_LETTER_BYTES
+    throw isTooLong ? new StorageError('too-long') : error
+  }
+}
+
 function codeOf({ error }: Answer<unknown>): string | undefined {
   return (error as ApiError | undefined)?.code
 }
@@ -80,7 +97,7 @@ export function createApiStorage(owner: string): LetterStorage {
     persistent: true,
     backup: createDeviceBackup(owner),
     async create(letter) {
-      const saved = await send((signal) =>
+      const saved = await sendLetter(letter, (signal) =>
         api.POST('/api/letters', { body: { content: letter }, signal }),
       )
       return toStored(saved, letter)
@@ -92,7 +109,7 @@ export function createApiStorage(owner: string): LetterStorage {
       return toStored(saved, saved.content)
     },
     async save(id, letter) {
-      const saved = await send((signal) =>
+      const saved = await sendLetter(letter, (signal) =>
         api.PATCH('/api/letters/{letter_id}', {
           params: { path: { letter_id: id } },
           body: { content: letter },

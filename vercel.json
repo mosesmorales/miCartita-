@@ -12,7 +12,9 @@
     }
   },
   "headers": [
-    { "source": "/c/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    { "source": "/c/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/privacidad", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/crear-cuenta", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },

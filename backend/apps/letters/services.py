@@ -26,7 +26,7 @@ from .models import EXCERPT_LENGTH, Letter
 # Anyone can have an account, and the free plan of Neon holds 1 GB and sends 5 GB a month. Past the
 # first one nobody can save, and past the second one the database stops until the next month. So the
 # accounts of the site stop earlier, and the rest is left for the administrator. A long letter with
-# many stickers takes about 10 KB.
+# many stickers takes about 10 KB. The editor also knows MAX_LETTER_BYTES: see api-storage.ts.
 MAX_LETTERS = 200
 MAX_LETTER_BYTES = 64 * 1024
 MAX_STORE_BYTES = 256 * 1024 * 1024
