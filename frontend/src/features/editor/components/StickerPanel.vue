@@ -30,8 +30,8 @@ const { kit } = editor
 <style scoped>
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+  gap: 0.5rem 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -44,7 +44,8 @@ button {
   gap: 0.25rem;
   width: 100%;
   height: 100%;
-  padding: 0.25rem;
+  /* The name takes the whole width, so that a long word fits on one line. */
+  padding: 0.25rem 0;
   border: 0;
   border-radius: 0.625rem;
   background: none;
@@ -60,7 +61,7 @@ button:hover {
 
 img {
   box-sizing: border-box;
-  width: 100%;
+  width: calc(100% - 0.5rem);
   height: auto;
   aspect-ratio: 1;
   padding: 0.5rem;

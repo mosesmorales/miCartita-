@@ -1,5 +1,6 @@
 import type { Keyed } from './draft'
 
+/** The longest words say with \u00AD where they may split when a phone has no room for them. */
 const STICKERS: Record<string, string> = {
   algodon: 'Algodón de azúcar',
   anemona: 'Anémona',
@@ -10,7 +11,7 @@ const STICKERS: Record<string, string> = {
   'arco-flores': 'Arco de flores',
   arcoiris: 'Arcoíris',
   'arcoiris-retro': 'Arcoíris retro',
-  atrapasuenos: 'Atrapasueños',
+  atrapasuenos: 'Atrapa\u00ADsueños',
   'auto-boda': 'Auto de recién casados',
   avion: 'Avión',
   'avion-papel': 'Avión de papel',
@@ -90,7 +91,7 @@ const STICKERS: Record<string, string> = {
   'diente-leon': 'Diente de león',
   'dona-navidad': 'Dona navideña',
   'erizo-hojas': 'Erizo con hojas',
-  espantapajaros: 'Espantapájaros',
+  espantapajaros: 'Espanta\u00ADpájaros',
   esquis: 'Esquís',
   'estrella-belen': 'Estrella de Belén',
   'estrella-mar': 'Estrella de mar',
