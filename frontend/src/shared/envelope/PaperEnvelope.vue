@@ -16,6 +16,8 @@ defineProps<{
   open?: boolean
   /** Only what was inside stays. */
   gone?: boolean
+  /** The seal comes in two halves, one on the flap and one on the envelope, to break it. */
+  breakable?: boolean
 }>()
 
 defineSlots<{
@@ -86,8 +88,9 @@ defineExpose({ back })
         <path class="edge" d="M0 0L140 121Q150 129.5 160 121L300 0" />
       </svg>
       <div class="dusk" />
-      <WaxSeal class="wax" :theme="theme" />
+      <WaxSeal class="wax" :class="{ upper: breakable }" :theme="theme" />
     </div>
+    <WaxSeal v-if="breakable" class="wax lower" :theme="theme" />
   </div>
 </template>
 
@@ -248,6 +251,17 @@ defineExpose({ back })
   left: 50%;
   width: 25%;
   translate: -50% -58%;
+}
+
+/* The two halves meet along an uneven crack. The upper one goes on a little under the other, so that
+   nothing shows between them until they part. */
+.wax.upper {
+  clip-path: polygon(-20% -20%, 120% -20%, 120% 49%, 84% 52%, 70% 46%, 55% 55%, 41% 48%, 26% 56%, 12% 50%, -20% 54%);
+}
+
+.wax.lower {
+  top: calc(62% * 0.97);
+  clip-path: polygon(-20% 52%, 12% 48%, 26% 54%, 41% 46%, 55% 53%, 70% 44%, 84% 50%, 120% 47%, 120% 130%, -20% 130%);
 }
 
 /* Both faces turn together around the edge of the envelope. */
