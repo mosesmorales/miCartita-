@@ -58,6 +58,7 @@ describe('play', () => {
 
   it.each([
     ['bicicleta', 'translate(24%, 0%)'],
+    ['combi', 'translate(24%, 0%)'],
     ['tren', 'translate(-24%, 0%)'],
     ['tetera', 'rotate(24deg)'],
     ['regadera', 'rotate(-24deg)'],

@@ -12,7 +12,7 @@ const PLAYS = Object.entries({
   sway: 'hoja peonia lavanda helecho eucalipto diente cosmos anemona violeta campanilla espigas seta ginkgo ram mimosa magnolia tulipan hongo hortensia palmera coral acebo rosal monte\\b cempasuchil cactus arbol pino\\b alcatraz alcatraces maceta nochebuena zanahoria abanico',
   flicker: 'vela\\b velas candel fogata foco lampara rayo faro\\b luciernagas frasco-luciernagas constelacion eclipse luna fases perla arcoiris televisor',
   swim: 'pulpo delfin caballito cangrejo medusa sirena pez pesc koi\\b ajolote barco barquito velero submarino foca pato\\b patito cisne salvavidas tabla',
-  roll: 'tren\\b combi bicicleta auto\\b trineo patin carretilla carriola teleferico esqui avioneta',
+  roll: 'tren\\b combi bicicleta auto\\b trineo patin carretilla carriola teleferico esqui',
   tip: 'taza cafe capuchino frappe te\\b tetera regadera jarr malteada licuado copa\\b copas botella termo ponche agua\\b vaso biberon',
   shake: 'maraca sonaja pandereta tambor regalo paquete radio bocina telefono camar maquina reloj guitarra trompeta violin gramofono loteria cassette maleta semillas',
   // These are named after something else, and stay what they are: a little house for birds is a house.
@@ -30,7 +30,7 @@ export function playOf(sticker: string): Play {
 }
 
 /** Most drawings that go somewhere, or pour, look to the left. These look to the right. */
-const LOOKS_RIGHT = /^(bicicleta|tren-dulce|trineo|patin|auto\b|pato\b|patito|tetera)/
+const LOOKS_RIGHT = /^(bicicleta|combi|tren-dulce|trineo|patin|auto\b|pato\b|patito|tetera)/
 
 const OUT = 'cubic-bezier(0.2, 0.7, 0.4, 1)'
 const IN = 'cubic-bezier(0.6, 0, 0.8, 0.4)'
