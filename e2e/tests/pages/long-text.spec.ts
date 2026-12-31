@@ -13,7 +13,11 @@ test('a text longer than the sheet says so, and shortening it puts everything ba
   const words = page.getByRole('textbox', { name: 'Texto' })
   const body = button(/^Texto: Planté un limonero/)
   const signature = button('Texto: Te abraza, Teo')
-  const gap = async () => (await signature.boundingBox())!.y - (await body.boundingBox())!.y
+  /** Between the end of the text and the signature. */
+  const gap = async () => {
+    const { y, height } = (await body.boundingBox())!
+    return (await signature.boundingBox())!.y - y - height
+  }
 
   await page.goto('/mis-cartas/nueva')
   await button('Texto vacío: ¿Quién la firma?').click()
@@ -30,5 +34,15 @@ test('a text longer than the sheet says so, and shortening it puts everything ba
   await words.fill(SHORT)
   await expect(page.getByRole('alert')).toBeHidden()
   await expect.poll(gap).toBeCloseTo(before, 0)
+
+  // Once it is saved without fitting, the signature comes back right under the text.
+  await words.fill(LONG)
   await expect(page.getByRole('status')).toHaveText('Guardada en tu cuenta')
+  await page.reload()
+  await body.click()
+  await button('Escribir').click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await words.fill(SHORT)
+  await expect(page.getByRole('alert')).toBeHidden()
+  await expect.poll(gap).toBeCloseTo(0, 0)
 })

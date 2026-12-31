@@ -113,7 +113,7 @@ describe('draft and letter', () => {
   it('never saves a value outside the contract', () => {
     const letter: Letter = toLetter(draftWith({ ...sticker('s', 1.2), width: 1.3, rotation: 200 }))
 
-    expect(letter.elements[0]).toMatchObject({ y: 1, width: 1, rotation: 180 })
+    expect(letter.elements[0]).toMatchObject({ y: 0.95, width: 1, rotation: 180 })
   })
 })
 
@@ -254,7 +254,7 @@ describe('text that grows', () => {
       expect(body!.height).toBeLessThanOrEqual(1)
       expect(body!.y).toBeLessThanOrEqual(1)
       expect(above).toMatchObject({ y: 0 })
-      expect(sign).toMatchObject({ y: 1 })
+      expect(sign!.y + sign!.height / 2).toBeCloseTo(1)
     })
 
     it('puts everything back when it is shortened', () => {
@@ -264,6 +264,24 @@ describe('text that grows', () => {
       expect(top(back, 'sign')).toBeCloseTo(top(before, 'sign'))
       expect(isOverflowing(back)).toBe(false)
     })
+
+    it('puts what was below under it when it is shortened after saving it', () => {
+      const saved = toLetter(fitText(before, 'body', 6.5))
+      const opened: Draft = { ...saved, elements: saved.elements.map((element, index) => ({ ...element, key: before.elements[index]!.key })) }
+      const back = fitText(opened, 'body', 0.2)
+
+      expect(top(back, 'body')).toBeCloseTo(start, 2)
+      expect(top(back, 'sign')).toBeCloseTo(bottom(back, 'body'), 2)
+      expect(top(back, 'above')).toBeCloseTo(top(before, 'above'), 2)
+      expect(isOverflowing(back)).toBe(false)
+    })
+  })
+
+  it('moves nothing else when the text that changes was at the end too', () => {
+    const atTheEnd: Draft = { ...draftWith(sticker('beside', 0.95), text('sign', 0.95, 0.1)), sheetRatio: 6 }
+    const grown = fitText(atTheEnd, 'sign', 0.8)
+
+    expect(top(grown, 'beside')).toBeCloseTo(top(atTheEnd, 'beside'))
   })
 })
 
