@@ -1,0 +1,26 @@
+{
+  "id": "nochebuena",
+  "version": 2,
+  "name": "Nochebuena",
+  "paper": { "color": "#F8F2E2", "texture": "ramitas.svg" },
+  "ink": "#1F4630",
+  "accent": "#B8312F",
+  "font": "Merienda",
+  "stickers": [
+    "flor-nochebuena", "acebo", "corazones-bordados", "esfera",
+    "muerdago", "bastones", "campanas", "corona",
+    "vela", "angel", "estrella-belen", "nacimiento",
+    "ponche", "bunuelos", "tamales", "burrito",
+    "tambor", "farol", "calcetin", "cascanueces",
+    "petirrojo", "lazo-rojo", "pinas", "pandereta",
+    "canela", "santa", "rebozo", "nochebuena-maceta"
+  ],
+  "tape": "washi-corazones",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "flor-nochebuena",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

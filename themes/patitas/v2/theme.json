@@ -1,0 +1,26 @@
+{
+  "id": "patitas",
+  "version": 2,
+  "name": "Patitas",
+  "paper": { "color": "#EFE8F7", "texture": "pasitos.svg" },
+  "ink": "#3F2A56",
+  "accent": "#A83A5E",
+  "font": "Delius Swash Caps",
+  "stickers": [
+    "gato", "huella", "perro", "conejo",
+    "panda", "zorro", "pollito", "ovillo",
+    "hamster", "raton", "cerdito", "vaca",
+    "oveja", "koala", "mapache", "erizo",
+    "elefante", "leon", "perezoso", "loro",
+    "ajolote", "mono", "pato", "hueso",
+    "pescadito", "casita-perro", "correa", "gatito-caja"
+  ],
+  "tape": "washi-huellas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "huella",
+    "frame": "borde-redondeado",
+    "label": null
+  }
+}

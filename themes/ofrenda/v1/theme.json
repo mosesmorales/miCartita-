@@ -1,0 +1,24 @@
+{
+  "id": "ofrenda",
+  "version": 1,
+  "name": "Día de Muertos",
+  "paper": { "color": "#2C1440", "texture": "noche-ofrenda.svg" },
+  "ink": "#FFEBC8",
+  "accent": "#F59A2B",
+  "font": "Norican",
+  "stickers": [
+    "calavera", "cempasuchil", "pan-muerto", "vela-ofrenda",
+    "catrina", "banderola", "copalero", "xolo",
+    "corazon-llamas", "calabaza-tacha", "chocolate-agua", "alebrije",
+    "retrato", "guitarra-calavera", "cruz-flores", "mariposa-monarca",
+    "altar", "calaverita-azucar", "camino-petalos", "mole"
+  ],
+  "tape": "washi-ofrenda",
+  "qr": {
+    "dots": "rounded",
+    "corners": "extra-rounded",
+    "center": "corazon-llamas",
+    "frame": "borde-redondeado",
+    "label": { "color": "#FFF3DC", "ink": "#2C1440" }
+  }
+}

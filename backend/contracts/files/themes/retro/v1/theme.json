@@ -1,0 +1,24 @@
+{
+  "id": "retro",
+  "version": 1,
+  "name": "Disco retro",
+  "paper": { "color": "#BFEDE4", "texture": "arcos-retro.svg" },
+  "ink": "#6A1450",
+  "accent": "#B01A66",
+  "font": "Lobster Two",
+  "stickers": [
+    "bola-disco", "flor-poder", "rayo", "patines-retro",
+    "vinilo", "cassette", "lentes-corazon", "telefono-disco",
+    "arcoiris-retro", "lampara-lava", "labios", "televisor",
+    "micro-retro", "camarita-instantanea", "hongo-retro", "cereza-retro",
+    "paz-corazon", "malteada", "guitarra-electrica", "estrella-fugaz-retro"
+  ],
+  "tape": "washi-ondas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "paz-corazon",
+    "frame": "borde-redondeado",
+    "label": null
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "talavera",
+  "version": 1,
+  "name": "Talavera",
+  "paper": { "color": "#F4F8FF", "texture": "azulejos.svg" },
+  "ink": "#1B3A8A",
+  "accent": "#B04A0C",
+  "font": "Arima",
+  "stickers": [
+    "flor-talavera", "colibri", "azulejo", "plato-talavera",
+    "jarron-talavera", "catedral", "sol-talavera", "gallo-talavera",
+    "jarrito-talavera", "corazon-talavera", "pajaro-flores", "fuente",
+    "macetas-talavera", "cazuela", "balcon", "mariposa-talavera",
+    "limones", "pueblo", "mosaico", "alcatraces"
+  ],
+  "tape": "washi-azulejos",
+  "qr": {
+    "dots": "square",
+    "corners": "square",
+    "center": "azulejo",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}
