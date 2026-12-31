@@ -9,7 +9,7 @@ import { foldOf } from './opening/folds'
 import RolledSheet from './opening/RolledSheet.vue'
 import MoteBurst from './scene/MoteBurst.vue'
 import { sceneOf } from './scene/scenes'
-import { play, playOf, pressOnScroll } from './sticker-play'
+import { play, pressOnScroll } from './sticker-play'
 
 const props = defineProps<{
   letter: Letter
@@ -149,7 +149,7 @@ function touch({ clientX, clientY }: MouseEvent) {
     ?.closest<HTMLElement>('[data-element-id]')
   const element = props.letter.elements[Number(box?.dataset.elementId)]
   const image = box?.querySelector<HTMLElement>('.sticker')
-  if (!image || element?.type !== 'sticker' || !play(image, playOf(element.sticker))) return
+  if (!image || element?.type !== 'sticker' || !play(image, element.sticker)) return
   const { left, top, width, height } = sheet.value.getBoundingClientRect()
   sparks.value.push({ id: ++lastSpark, x: (clientX - left) / width, y: (clientY - top) / height })
   if (sparks.value.length > MOST_SPARKS) sparks.value.shift()
