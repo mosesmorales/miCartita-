@@ -174,8 +174,10 @@ onMounted(() => window.scrollTo(0, 0))
           </li>
           <li>
             <strong>Lo que aún no llega a tu cuenta:</strong> los cambios y las fotos que falta
-            guardar, y tu correo para saber de quién son. Se borran al guardarse, y tu correo, al
-            salir de tu cuenta.
+            guardar, y tu correo para saber de quién son. Los cambios y las fotos se borran al
+            guardarse, y tu correo, al salir de tu cuenta. Si sales con algo sin guardar, se queda
+            en ese navegador, junto con tu correo, hasta que vuelvas a entrar y se guarde. En un
+            aparato prestado, espera a que diga «Guardada» antes de salir.
           </li>
         </ul>
         <p>
