@@ -216,6 +216,55 @@ describe('text that grows', () => {
     expect(isOverflowing(grown)).toBe(true)
     expect(isOverflowing(draft)).toBe(false)
   })
+
+  describe.each([
+    ['at the top edge', 0],
+    ['near the top', 0.3],
+    ['near the end', 5],
+  ])('past the longest sheet, from a text %s', (_, start) => {
+    const ratio = 6
+    const long = resizeSheet(draftWith(sticker('above', 0), text('body', 0, 0.1), text('sign', 0, 0.1)), ratio)
+    const before: Draft = {
+      ...long,
+      elements: long.elements.map((element, index) => ({
+        ...element,
+        y: [0, start + 0.1, start + 0.4][index]! / ratio,
+        height: 0.2 / ratio,
+      })),
+    }
+
+    it.each([6.5, 13])('measuring it again changes nothing (%s)', (needed) => {
+      const grown = fitText(before, 'body', needed)
+
+      expect(fitText(grown, 'body', needed)).toBe(grown)
+    })
+
+    it('says that it does not fit, also after saving it', () => {
+      const grown = fitText(before, 'body', 6.5)
+
+      expect(isOverflowing(grown)).toBe(true)
+      expect(isOverflowing(toDraft(toLetter(grown)))).toBe(true)
+    })
+
+    it('saves its beginning where it is, inside the contract', () => {
+      const grown = fitText(before, 'body', 6.5)
+      const [above, body, sign] = toLetter(grown).elements
+
+      expect((body!.y - body!.height / 2) * ratio).toBeCloseTo(start, 2)
+      expect(body!.height).toBeLessThanOrEqual(1)
+      expect(body!.y).toBeLessThanOrEqual(1)
+      expect(above).toMatchObject({ y: 0 })
+      expect(sign).toMatchObject({ y: 1 })
+    })
+
+    it('puts everything back when it is shortened', () => {
+      const back = fitText(fitText(before, 'body', 6.5), 'body', 0.2)
+
+      expect(top(back, 'body')).toBeCloseTo(top(before, 'body'))
+      expect(top(back, 'sign')).toBeCloseTo(top(before, 'sign'))
+      expect(isOverflowing(back)).toBe(false)
+    })
+  })
 })
 
 describe('changing the theme', () => {

@@ -10,7 +10,8 @@ interface EditorFields {
 
 export type Keyed<T extends LetterElement = LetterElement> = T & EditorFields
 
-/** A letter being written. It may hold empty texts, which are never saved. */
+/** A letter being written. It may hold empty texts, which are never saved, and go past the end of
+ * the longest sheet: toLetter keeps what fits. */
 export interface Draft extends Letter {
   elements: Keyed[]
 }
@@ -82,12 +83,13 @@ export function toLetter(draft: Draft, photoIds: ReadonlyMap<string, string> = n
     theme: { id: draft.theme.id, version: draft.theme.version },
     sheetRatio: round(draft.sheetRatio),
     elements: draft.elements.filter(hasContent).map((keyed) => {
+      const { y, height } = keepBeginning(keyed)
       const element: LetterElement & Partial<EditorFields> = {
         ...keyed,
         x: round(clamp(keyed.x, 0, 1)),
-        y: round(clamp(keyed.y, 0, 1)),
+        y: round(clamp(y, 0, 1)),
         width: round(clamp(keyed.width, 0.0001, 1)),
-        height: round(clamp(keyed.height, 0.0001, 1)),
+        height: round(clamp(height, 0.0001, 1)),
         rotation: round(clamp(keyed.rotation, -180, 180)),
       }
       delete element.key
@@ -101,6 +103,16 @@ export function toLetter(draft: Draft, photoIds: ReadonlyMap<string, string> = n
       return element
     }),
   }
+}
+
+/** Words are drawn from the top of their box. If a text goes past the end of the sheet, its box is
+ * cut there, because moving it up would put the words over what is above. */
+function keepBeginning({ type, y, height }: LetterElement): { y: number; height: number } {
+  const top = y - height / 2
+  // The centre has to stay on the sheet, so below it there is as much box as above.
+  const room = Math.min(1, 2 * (1 - top))
+  if (type !== 'text' || top >= 1 || height <= room) return { y, height }
+  return { y: top + room / 2, height: room }
 }
 
 /** Half of an emoji, as a cut paste can leave it, would make the database refuse the letter. */
@@ -229,7 +241,9 @@ export function contentRatio(draft: Draft): number {
 /**
  * Gives a text the height its words need, in sheet widths. The text keeps its
  * top edge, what is below moves by the same amount, and the sheet grows if it
- * has to. Deleting the words puts everything back where it was.
+ * has to. Deleting the words puts everything back where it was, also when they
+ * went past the longest sheet: a height cut here would never match the words,
+ * and measuring them again would never end.
  */
 export function fitText(draft: Draft, key: string, neededHeight: number): Draft {
   const text = findElement(draft, key)
@@ -259,8 +273,8 @@ export function fitText(draft: Draft, key: string, neededHeight: number): Draft 
     sheetRatio: nextRatio,
     elements: placed.map(({ element, y, height }) => ({
       ...element,
-      y: clamp(y / nextRatio, 0, 1),
-      height: Math.min(height / nextRatio, 1),
+      y: y / nextRatio,
+      height: height / nextRatio,
     })),
   }
 }
@@ -269,7 +283,11 @@ export function fitText(draft: Draft, key: string, neededHeight: number): Draft 
 export function isOverflowing(draft: Draft): boolean {
   return (
     draft.sheetRatio >= LIMITS.sheetRatio.max &&
-    draft.elements.some((element) => element.type === 'text' && element.y + element.height / 2 > 1.001)
+    draft.elements.some(
+      ({ type, y, height }) =>
+        // As tall as the sheet is what toLetter leaves of a text that was taller.
+        type === 'text' && (height >= 1 || y + height / 2 > 1.001),
+    )
   )
 }
 
