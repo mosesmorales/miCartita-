@@ -30,6 +30,24 @@ export function getTheme(id: string, version: number): ThemeKit {
   return kit
 }
 
+/**
+ * The newest version that looks the same and only brings more stickers. A draft can move to it and
+ * nothing on its sheet changes. A sticker that is drawn again needs another id, and so do the
+ * texture and the tape.
+ */
+export function getFullestTheme(id: string, version: number): ThemeKit {
+  const start = getTheme(id, version)
+  return kits
+    .filter(({ theme }) => theme.version > version && onlyAddsStickers(start.theme, theme))
+    .reduce((best, kit) => (kit.theme.version > best.theme.version ? kit : best), start)
+}
+
+function onlyAddsStickers(from: Theme, to: Theme): boolean {
+  const look = (theme: Theme) => JSON.stringify({ ...theme, version: 0, stickers: [] })
+  const stickers: readonly string[] = to.stickers
+  return look(from) === look(to) && from.stickers.every((id) => stickers.includes(id))
+}
+
 /** The newest version of every theme: the ones to choose from for a new letter. */
 export function getLatestThemes(): ThemeKit[] {
   const latest = new Map<string, ThemeKit>()

@@ -15,6 +15,8 @@ export default defineConfig({
     actionTimeout: 8_000,
     locale: 'es-MX',
     timezoneId: 'America/Mexico_City',
+    // Some failures never happen again. CI keeps what the page did, to look for the cause later.
+    trace: isCi ? 'retain-on-failure' : 'off',
   },
   projects: [
     {

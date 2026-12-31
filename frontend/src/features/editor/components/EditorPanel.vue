@@ -23,9 +23,13 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
       <h2 :id="titleId">
         {{ title }}
       </h2>
-      <button type="button" @click="emit('close')">
+      <slot name="actions" />
+      <button type="button" class="done" @click="emit('close')">
         Listo
       </button>
+      <div v-if="$slots.filters" class="filters">
+        <slot name="filters" />
+      </div>
     </header>
     <slot />
   </section>
@@ -37,7 +41,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
   gap: 0.75rem;
   max-height: 19rem;
   overflow-y: auto;
-  padding: 0.5rem 1rem 1rem;
+  padding: 0 1rem 1rem;
   outline: none;
 }
 
@@ -47,10 +51,23 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
   }
 }
 
+/* It stays in sight, so that a long list can be closed from anywhere. */
 header {
-  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 0.75rem;
   align-items: center;
-  justify-content: space-between;
+  margin: 0 -1rem;
+  padding: 0.5rem 1rem 0;
+  background: #fbf6ec;
+}
+
+.filters {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
 h2 {
@@ -58,7 +75,8 @@ h2 {
   font: 600 1rem / 1.3 system-ui, sans-serif;
 }
 
-button {
+.done {
+  grid-column: 3;
   min-height: 2.75rem;
   margin-right: -0.5rem;
   padding: 0 0.5rem;

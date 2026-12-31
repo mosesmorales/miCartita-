@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { LOG_MARKER, PASSWORD } from '../../support/admin-api.ts'
+import { writableField } from '../../support/fields.ts'
 
 test('someone new creates an account, leaves and comes back to their letters', async ({ page }, { project }) => {
   test.slow() // The envelope opens and closes several times.
   const email = `${LOG_MARKER}-${project.name}-${Date.now()}@example.com`
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  const field = (name: string) => page.getByRole('textbox', { name, exact: true })
+  const field = (name: string) => writableField(page, name)
   const mine = page.getByRole('heading', { name: 'Las cartas de Ana', exact: true })
 
   await test.step('create it from the home page', async () => {

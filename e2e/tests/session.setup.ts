@@ -1,4 +1,5 @@
 import { expect, test as setup } from '@playwright/test'
+import { writableField } from '../support/fields.ts'
 import { ADMIN, VISITOR } from '../support/sessions.ts'
 import { readTarget } from '../support/target.ts'
 
@@ -24,8 +25,8 @@ setup('signs in the test user', async ({ browser }) => {
   const page = await context.newPage()
 
   await page.goto('/entrar')
-  await page.getByRole('textbox', { name: 'Correo' }).fill(admin.username)
-  await page.getByRole('textbox', { name: 'Contraseña' }).fill(admin.password)
+  await writableField(page, 'Correo').fill(admin.username)
+  await writableField(page, 'Contraseña').fill(admin.password)
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 
   await expect(page, 'The test user cannot sign in').toHaveURL('/mis-cartas')

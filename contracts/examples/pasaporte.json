@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "pasaporte", "version": 1 },
+  "sheetRatio": 2.04,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Querido Nico:",
+      "x": 0.5, "y": 0.259, "width": 0.82, "height": 0.058, "rotation": 0,
+      "fontSize": 0.076, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Ya casi cierro la maleta. Llevo dos suéteres, un mapa que no sé doblar y la lista de lugares donde quiero tomarme una foto contigo.\n\nSi nos perdemos, mejor: las buenas historias empiezan en la calle equivocada.",
+      "x": 0.5, "y": 0.471, "width": 0.84, "height": 0.322, "rotation": 0,
+      "fontSize": 0.055
+    },
+    {
+      "type": "text",
+      "text": "Nos vemos en el andén,\nAmelia",
+      "x": 0.5, "y": 0.709, "width": 0.84, "height": 0.087, "rotation": 0,
+      "fontSize": 0.064, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.5, "y": 0.014, "width": 0.4, "height": 0.042, "rotation": -2
+    },
+    {
+      "type": "sticker", "sticker": "avion",
+      "x": 0.21, "y": 0.113, "width": 0.36, "height": 0.176, "rotation": -4
+    },
+    {
+      "type": "sticker", "sticker": "globo-mundo",
+      "x": 0.8, "y": 0.118, "width": 0.35, "height": 0.172, "rotation": 5
+    },
+    {
+      "type": "sticker", "sticker": "combi",
+      "x": 0.22, "y": 0.877, "width": 0.38, "height": 0.186, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "boleto",
+      "x": 0.55, "y": 0.912, "width": 0.27, "height": 0.132, "rotation": 6
+    },
+    {
+      "type": "sticker", "sticker": "camara-viajera",
+      "x": 0.84, "y": 0.853, "width": 0.31, "height": 0.152, "rotation": 5,
+      "auto": true
+    }
+  ]
+}

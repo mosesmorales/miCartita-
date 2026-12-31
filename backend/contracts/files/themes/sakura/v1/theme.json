@@ -1,0 +1,24 @@
+{
+  "id": "sakura",
+  "version": 1,
+  "name": "Flor de cerezo",
+  "paper": { "color": "#FCE4EA", "texture": "ramas-cerezo.svg" },
+  "ink": "#6B2340",
+  "accent": "#B82A58",
+  "font": "Vibur",
+  "stickers": [
+    "flor-cerezo", "rama-cerezo", "abanico", "grulla",
+    "farol-papel", "gato-suerte", "kokeshi", "onigiri",
+    "sushi", "pagoda", "monte-flores", "te-verde",
+    "koi", "sombrilla-papel", "conejo-luna", "campana-viento",
+    "puente-rojo", "pincel-corazon", "pajarito-cerezo", "mochi"
+  ],
+  "tape": "washi-sakura",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "flor-cerezo",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "sakura", "version": 1 },
+  "sheetRatio": 2.13,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Mi querida Aurora:",
+      "x": 0.5, "y": 0.245, "width": 0.84, "height": 0.059, "rotation": 0,
+      "fontSize": 0.09, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "El cerezo de la esquina floreció esta mañana, justo el día que dijiste. Me senté debajo y me cayó un pétalo en la taza de té.\n\nDicen que es de buena suerte. Yo creo que era un mensaje tuyo, y que decía: ya falta poco.",
+      "x": 0.5, "y": 0.464, "width": 0.84, "height": 0.336, "rotation": 0,
+      "fontSize": 0.068
+    },
+    {
+      "type": "text",
+      "text": "Con todo mi cariño,\nEmilio",
+      "x": 0.5, "y": 0.715, "width": 0.84, "height": 0.102, "rotation": 0,
+      "fontSize": 0.08, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.52, "y": 0.013, "width": 0.4, "height": 0.04, "rotation": -2
+    },
+    {
+      "type": "sticker", "sticker": "rama-cerezo",
+      "x": 0.22, "y": 0.113, "width": 0.38, "height": 0.178, "rotation": -4
+    },
+    {
+      "type": "sticker", "sticker": "abanico",
+      "x": 0.79, "y": 0.106, "width": 0.35, "height": 0.164, "rotation": 6
+    },
+    {
+      "type": "sticker", "sticker": "conejo-luna",
+      "x": 0.21, "y": 0.873, "width": 0.37, "height": 0.174, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "flor-cerezo",
+      "x": 0.54, "y": 0.915, "width": 0.22, "height": 0.103, "rotation": 12
+    },
+    {
+      "type": "sticker", "sticker": "te-verde",
+      "x": 0.83, "y": 0.869, "width": 0.33, "height": 0.155, "rotation": 4,
+      "auto": true
+    }
+  ]
+}

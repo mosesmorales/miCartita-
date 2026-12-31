@@ -1,0 +1,24 @@
+{
+  "id": "pasaporte",
+  "version": 1,
+  "name": "Buen viaje",
+  "paper": { "color": "#D8E8DF", "texture": "mapa-rutas.svg" },
+  "ink": "#1D3A52",
+  "accent": "#A83A1E",
+  "font": "Playpen Sans",
+  "stickers": [
+    "maleta", "avion", "camara-viajera", "globo-mundo",
+    "mapa-tesoro", "pasaporte", "boleto", "combi",
+    "bicicleta", "velero", "binoculares", "mochila",
+    "avion-papel", "sombrero-playa", "sellos-viaje", "letrero",
+    "tren", "piramide", "faro", "paraiso"
+  ],
+  "tape": "washi-aereo",
+  "qr": {
+    "dots": "square",
+    "corners": "square",
+    "center": "globo-mundo",
+    "frame": "borde-perforado",
+    "label": null
+  }
+}

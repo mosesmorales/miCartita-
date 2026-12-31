@@ -51,7 +51,8 @@ function brightness(color: string): number {
       :key="elementId ? elementId(element, index) : index"
       class="element"
       :data-element-id="elementId ? elementId(element, index) : index"
-      :style="elementBox(element)"
+      :data-type="element.type"
+      :style="[elementBox(element), { '--y': element.y }]"
     >
       <p
         v-if="element.type === 'text'"

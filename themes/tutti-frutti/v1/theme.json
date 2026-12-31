@@ -1,0 +1,24 @@
+{
+  "id": "tutti-frutti",
+  "version": 1,
+  "name": "Tutti frutti",
+  "paper": { "color": "#FFF7B8", "texture": "rodajas.svg" },
+  "ink": "#2A5A1E",
+  "accent": "#C0204A",
+  "font": "Pangolin",
+  "stickers": [
+    "fresa", "limon-rodaja", "sandia", "pina",
+    "kiwi", "platanos", "uvas", "naranja",
+    "durazno", "aguacate", "pitahaya", "paleta-fruta",
+    "helado-fruta", "licuado", "canasta-frutas", "mango-flor",
+    "vaso-frutas", "arandanos", "pera", "mermelada"
+  ],
+  "tape": "washi-frutas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "sandia",
+    "frame": "borde-redondeado",
+    "label": null
+  }
+}

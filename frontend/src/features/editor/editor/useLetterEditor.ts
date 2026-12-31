@@ -1,7 +1,7 @@
 import { computed, inject, onScopeDispose, provide, ref, shallowRef, type InjectionKey } from 'vue'
 
 import type { Letter, LetterElement } from '@/shared/contracts'
-import { getLatestThemes, getTheme, type ThemeKit } from '@/shared/themes'
+import { getFullestTheme, getLatestThemes, getTheme, type ThemeKit } from '@/shared/themes'
 
 import {
   addElement,
@@ -116,8 +116,9 @@ export function createLetterEditor(options: LetterEditorOptions) {
 
   function start(next: Draft) {
     // Fails here, where it can be explained, if this version of the site has no such theme.
-    getTheme(next.theme.id, next.theme.version)
-    history.value = createHistory(next)
+    const { theme } = getFullestTheme(next.theme.id, next.theme.version)
+    // An older draft also gets the new stickers of its paper. It is saved with its next change.
+    history.value = createHistory({ ...next, theme: { id: theme.id, version: theme.version } })
     live.value = null
     select(null)
     phase.value = { kind: 'writing' }

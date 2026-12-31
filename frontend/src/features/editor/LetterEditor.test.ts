@@ -171,6 +171,36 @@ describe('decorations', () => {
     })
   })
 
+  it('offers the new stickers of its paper to an older draft', async () => {
+    const { storage, id } = await openLetter()
+    const theme = async () => (await storage.load(id)).letter.theme
+    await press('Stickers')
+    expect(await theme()).toEqual({ id: 'flores-prensadas', version: 1 })
+
+    await press('Magnolia')
+    await settle()
+
+    expect(await theme()).toEqual({ id: 'flores-prensadas', version: 3 })
+    expect((await storage.load(id)).letter.elements).toMatchObject([
+      letter.elements[0]!,
+      letter.elements[1]!,
+      { sticker: 'magnolia' },
+    ])
+  })
+
+  it('narrows the papers down to an occasion', async () => {
+    const { storage, id, wrapper } = await openLetter()
+
+    await press('Papel')
+    await press('Navidad')
+    const papers = wrapper.get('[aria-label="Tema"]').findAll('button')
+    expect(papers.map((paper) => paper.text())).toEqual(['Dulce Navidad', 'Nochebuena', 'Pino nevado'])
+
+    await press('Nochebuena')
+    await settle()
+    expect((await storage.load(id)).letter).toMatchObject({ theme: { id: 'nochebuena' } })
+  })
+
   it('decorates on its own and takes it back without touching the rest', async () => {
     const { saved } = await openLetter()
     await press('Decorar')
@@ -393,7 +423,7 @@ describe('editing a published letter', () => {
 
     await reopen()
     expect(wrapper.find('dialog').exists()).toBe(false)
-    expect((await storage.load(id)).status).toBe('draft')
+    expect(await storage.load(id)).toMatchObject({ status: 'draft', letter: { theme: letter.theme } })
     await press('Sticker: Hoja')
     await key('Delete')
 

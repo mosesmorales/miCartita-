@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "retro", "version": 1 },
+  "sheetRatio": 2.09,
+  "elements": [
+    {
+      "type": "text",
+      "text": "¡Hola, Rebeca!",
+      "x": 0.5, "y": 0.256, "width": 0.82, "height": 0.062, "rotation": 0,
+      "fontSize": 0.092, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Encontré el casete que me grabaste en la secundaria. Entre canción y canción se oye cómo te ríes y le pides silencio a tu hermano.\n\nEl sábado hay patines y música de antes. Ponte los lentes de corazón: yo invito las malteadas.",
+      "x": 0.5, "y": 0.469, "width": 0.84, "height": 0.323, "rotation": 0,
+      "fontSize": 0.064
+    },
+    {
+      "type": "text",
+      "text": "Nos vemos en la pista,\nOctavio",
+      "x": 0.5, "y": 0.713, "width": 0.84, "height": 0.098, "rotation": 0,
+      "fontSize": 0.076, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.52, "y": 0.013, "width": 0.4, "height": 0.041, "rotation": 2
+    },
+    {
+      "type": "sticker", "sticker": "bola-disco",
+      "x": 0.21, "y": 0.115, "width": 0.36, "height": 0.172, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "patines-retro",
+      "x": 0.8, "y": 0.115, "width": 0.35, "height": 0.167, "rotation": 5
+    },
+    {
+      "type": "sticker", "sticker": "cassette",
+      "x": 0.21, "y": 0.88, "width": 0.37, "height": 0.177, "rotation": -4
+    },
+    {
+      "type": "sticker", "sticker": "flor-poder",
+      "x": 0.54, "y": 0.919, "width": 0.22, "height": 0.105, "rotation": 10
+    },
+    {
+      "type": "sticker", "sticker": "malteada",
+      "x": 0.83, "y": 0.856, "width": 0.34, "height": 0.163, "rotation": 4,
+      "auto": true
+    }
+  ]
+}

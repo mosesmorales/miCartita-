@@ -1,0 +1,26 @@
+{
+  "id": "jardin",
+  "version": 2,
+  "name": "Jardín",
+  "paper": { "color": "#EEF6E6", "texture": "pradera.svg" },
+  "ink": "#27484A",
+  "accent": "#B8452F",
+  "font": "Handlee",
+  "stickers": [
+    "girasol", "lavanda", "mariposa", "colibri",
+    "abeja", "tulipanes", "catarina", "regadera",
+    "rana", "caracol", "hongo", "gnomo",
+    "maceta", "casita-pajaros", "oruga", "libelula",
+    "pajarito", "nido", "hortensia", "rosal",
+    "carretilla", "botas-lluvia", "fresas", "zanahorias",
+    "semillas", "puerta-hada", "frasco-luciernagas", "colmena"
+  ],
+  "tape": "washi-margaritas",
+  "qr": {
+    "dots": "dots",
+    "corners": "extra-rounded",
+    "center": "girasol",
+    "frame": "borde-rasgado",
+    "label": null
+  }
+}

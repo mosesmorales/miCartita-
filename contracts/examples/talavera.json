@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "talavera", "version": 1 },
+  "sheetRatio": 2.04,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Querida madrina:",
+      "x": 0.5, "y": 0.257, "width": 0.82, "height": 0.063, "rotation": 0,
+      "fontSize": 0.084, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Te mando saludos desde Puebla. Compré una taza azul para ti y otra para mí, y en el camión las llevé en las piernas como si fueran dos pajaritos.\n\nCuando nos veamos las estrenamos con chocolate.",
+      "x": 0.5, "y": 0.468, "width": 0.84, "height": 0.315, "rotation": 0,
+      "fontSize": 0.06
+    },
+    {
+      "type": "text",
+      "text": "Con un abrazo enorme,\nRogelio",
+      "x": 0.5, "y": 0.708, "width": 0.84, "height": 0.098, "rotation": 0,
+      "fontSize": 0.07, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.52, "y": 0.014, "width": 0.4, "height": 0.042, "rotation": -2
+    },
+    {
+      "type": "sticker", "sticker": "colibri",
+      "x": 0.21, "y": 0.118, "width": 0.37, "height": 0.181, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "flor-talavera",
+      "x": 0.8, "y": 0.11, "width": 0.32, "height": 0.157, "rotation": 8
+    },
+    {
+      "type": "sticker", "sticker": "jarrito-talavera",
+      "x": 0.21, "y": 0.868, "width": 0.37, "height": 0.181, "rotation": -4
+    },
+    {
+      "type": "sticker", "sticker": "azulejo",
+      "x": 0.54, "y": 0.912, "width": 0.22, "height": 0.108, "rotation": 6
+    },
+    {
+      "type": "sticker", "sticker": "corazon-talavera",
+      "x": 0.83, "y": 0.863, "width": 0.32, "height": 0.157, "rotation": 5,
+      "auto": true
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "theme": { "id": "si-acepto", "version": 1 },
+  "sheetRatio": 2.26,
+  "elements": [
+    {
+      "type": "text",
+      "text": "Mi querido Andrés:",
+      "x": 0.5, "y": 0.238, "width": 0.84, "height": 0.06, "rotation": 0,
+      "fontSize": 0.096, "align": "center"
+    },
+    {
+      "type": "text",
+      "text": "Mañana voy a caminar hacia ti con unos zapatos que me aprietan y la sonrisa que no se me quita desde que me lo preguntaste.\n\nNo necesito ensayar nada. Llevo años diciéndote que sí en voz bajita; mañana solo lo voy a decir más fuerte.",
+      "x": 0.5, "y": 0.467, "width": 0.84, "height": 0.361, "rotation": 0,
+      "fontSize": 0.069
+    },
+    {
+      "type": "text",
+      "text": "Hasta el altar,\nLucía",
+      "x": 0.5, "y": 0.728, "width": 0.8, "height": 0.101, "rotation": 0,
+      "fontSize": 0.084, "align": "center"
+    },
+    {
+      "type": "tape",
+      "x": 0.5, "y": 0.012, "width": 0.4, "height": 0.038, "rotation": 2
+    },
+    {
+      "type": "sticker", "sticker": "ramo-novia",
+      "x": 0.21, "y": 0.108, "width": 0.37, "height": 0.164, "rotation": -5
+    },
+    {
+      "type": "sticker", "sticker": "anillos-boda",
+      "x": 0.8, "y": 0.104, "width": 0.33, "height": 0.146, "rotation": 4
+    },
+    {
+      "type": "sticker", "sticker": "osos-boda",
+      "x": 0.21, "y": 0.881, "width": 0.37, "height": 0.164, "rotation": -3
+    },
+    {
+      "type": "sticker", "sticker": "liston-corazon",
+      "x": 0.54, "y": 0.916, "width": 0.24, "height": 0.106, "rotation": 5
+    },
+    {
+      "type": "sticker", "sticker": "copas-brindis",
+      "x": 0.83, "y": 0.872, "width": 0.34, "height": 0.15, "rotation": 3,
+      "auto": true
+    }
+  ]
+}
