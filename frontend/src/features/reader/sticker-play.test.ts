@@ -7,13 +7,33 @@ describe('playOf', () => {
   it.each([
     ['corazones-bordados', 'beat'],
     ['avion-papel', 'fly'],
-    ['estrella-fugaz', 'fly'],
-    ['estrella-mar', 'spin'],
     ['campanas', 'swing'],
-    ['llave', 'swing'],
-    ['ballena', 'hop'],
-    ['lavanda', 'wobble'],
+    ['campanilla', 'sway'],
+    ['gatito-caja', 'hop'],
+    ['faro', 'flicker'],
+    ['farol', 'swing'],
+    ['velas-cumple', 'flicker'],
+    ['velero', 'swim'],
+    ['tren-dulce', 'roll'],
+    ['taza-cafe', 'tip'],
+    ['tetera', 'tip'],
+    ['telescopio', 'wobble'],
+    ['maracas', 'shake'],
+    ['libro-cafe', 'tip'],
   ])('%s: %s', (sticker, name) => {
+    expect(playOf(sticker)).toBe(name)
+  })
+
+  it.each([
+    ['casita-perro', 'wobble'],
+    ['oveja', 'hop'],
+    ['ovejita-nube', 'hop'],
+    ['nube-luna', 'fly'],
+    ['luna-dormida', 'flicker'],
+    ['estrella-fugaz', 'fly'],
+    ['gorro-santa', 'wobble'],
+    ['copalero', 'wobble'],
+  ])('goes by what %s is, and not by what it is like', (sticker, name) => {
     expect(playOf(sticker)).toBe(name)
   })
 })
@@ -29,11 +49,23 @@ describe('play', () => {
   it('does not start again while the sticker moves', () => {
     const sticker = box(0)
     sticker.getAnimations = () => []
-    expect(play(sticker, 'hop')).toBe(true)
+    expect(play(sticker, 'gato')).toBe(true)
 
     sticker.getAnimations = () => [{ id: 'play' } as Animation]
-    expect(play(sticker, 'hop')).toBe(false)
+    expect(play(sticker, 'gato')).toBe(false)
     expect(sticker.animate).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['bicicleta', 'translate(24%, 0%)'],
+    ['tren', 'translate(-24%, 0%)'],
+    ['tetera', 'rotate(24deg)'],
+    ['regadera', 'rotate(-24deg)'],
+  ])('%s moves to the side it looks to', (sticker, move) => {
+    const image = box(0)
+    play(image, sticker)
+    const [frames] = vi.mocked(image.animate).mock.calls[0]
+    expect(JSON.stringify(frames)).toContain(move)
   })
 })
 
