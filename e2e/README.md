@@ -49,6 +49,8 @@ En un celular de 390 px y en una laptop de 1280 px, con el usuario de prueba. Es
 10. Volver a editar la carta. Mientras es borrador, el enlace no abre nada.
 11. Cambiar la firma y publicarla otra vez. El mismo enlace pide la misma clave y muestra el cambio.
 
+Aparte, `tests/pages/long-text.spec.ts` escribe un texto más largo que la hoja. La página avisa que una parte queda fuera y lo guarda. Al acortarlo, la firma regresa a su lugar.
+
 ### 2. La demo
 
 Sin sesión, en los mismos dos tamaños. Está en `tests/pages/demo.spec.ts`.
