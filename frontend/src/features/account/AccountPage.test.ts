@@ -93,11 +93,14 @@ it('creates an account signed by whoever writes', async () => {
   ])
 })
 
-it('says who answers for the data before taking it', async () => {
+it('says who answers for the data, when asked, before taking it', async () => {
   await open('/crear-cuenta')
 
-  expect(page.text()).toContain('es responsable de tus datos')
-  const notice = page.findAll('a').find((link) => link.text().includes('aviso de privacidad'))!
+  const policy = page.get<HTMLDetailsElement>('details')
+  expect(policy.get('summary').text()).toBe('Ver políticas de privacidad')
+  expect(policy.element.open).toBe(false)
+  expect(policy.text()).toContain('es responsable de tus datos')
+  const notice = policy.get('a[target]')
   // In another tab: what is already written stays.
   expect(notice.attributes()).toMatchObject({ href: '/privacidad', target: '_blank' })
 })

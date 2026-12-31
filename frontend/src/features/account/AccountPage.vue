@@ -93,11 +93,14 @@ async function leave() {
         />
 
         <template v-if="shown === 'sign-up'">
+          <p class="note">
+            Tu correo solo sirve para tu cuenta. No mandamos publicidad.
+          </p>
+          <ShortNotice />
           <p class="switch">
             ¿Ya tienes cuenta?
             <RouterLink :to="{ name: 'sign-in', query: route.query }">Entra</RouterLink>
           </p>
-          <ShortNotice />
         </template>
         <template v-else>
           <p class="switch">
@@ -180,6 +183,7 @@ h1 {
   margin: -0.5rem 0 0.25rem;
 }
 
+.note,
 .switch {
   margin: 0;
   font-size: 0.9375rem;
