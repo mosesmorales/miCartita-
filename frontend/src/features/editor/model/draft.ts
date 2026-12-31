@@ -83,7 +83,7 @@ export function toLetter(draft: Draft, photoIds: ReadonlyMap<string, string> = n
     theme: { id: draft.theme.id, version: draft.theme.version },
     sheetRatio: round(draft.sheetRatio),
     elements: draft.elements.filter(hasContent).map((keyed) => {
-      const { y, height } = keepBeginning(keyed)
+      const { y, height } = bringInside(keyed)
       const element: LetterElement & Partial<EditorFields> = {
         ...keyed,
         x: round(clamp(keyed.x, 0, 1)),
@@ -105,14 +105,25 @@ export function toLetter(draft: Draft, photoIds: ReadonlyMap<string, string> = n
   }
 }
 
-/** Words are drawn from the top of their box. If a text goes past the end of the sheet, its box is
- * cut there, because moving it up would put the words over what is above. */
-function keepBeginning({ type, y, height }: LetterElement): { y: number; height: number } {
+/**
+ * Where something goes if it no longer fits in the longest sheet. Words are drawn from the top of
+ * their box, so a text that starts on the sheet stays there and its box is cut: moving it up would
+ * put the words over what is above. Whatever was pushed under the sheet comes back whole, at the end.
+ */
+function bringInside({ type, y, height }: LetterElement): { y: number; height: number } {
   const top = y - height / 2
+  if (type !== 'text' || top >= 1) return { y: y > 1 ? 1 - height / 2 : y, height }
   // The centre has to stay on the sheet, so below it there is as much box as above.
   const room = Math.min(1, 2 * (1 - top))
-  if (type !== 'text' || top >= 1 || height <= room) return { y, height }
-  return { y: top + room / 2, height: room }
+  return height > room ? { y: top + room / 2, height: room } : { y, height }
+}
+
+/** Whether it is where bringInside puts what was under the sheet. A text as tall as the sheet also
+ * ends there, but it was only cut. */
+function isAtTheEnd({ y, height }: LetterElement, { sheetRatio }: Draft): boolean {
+  return (
+    sheetRatio >= LIMITS.sheetRatio.max && height < 1 && Math.abs(y + height / 2 - 1) < 0.0005
+  )
 }
 
 /** Half of an emoji, as a cut paste can leave it, would make the database refuse the letter. */
@@ -258,9 +269,11 @@ export function fitText(draft: Draft, key: string, neededHeight: number): Draft 
   const oldBottom = top + oldHeight
   // From here on, every measure is in sheet widths.
   const placed = draft.elements.map((element) => {
-    const y = element.y * sheetRatio
-    const height = element.height * sheetRatio
     if (element.key === key) return { element, y: top + neededHeight / 2, height: neededHeight }
+    const height = element.height * sheetRatio
+    let y = element.y * sheetRatio
+    // In a letter that was saved without fitting, it was under the text.
+    if (isAtTheEnd(element, draft) && !isAtTheEnd(text, draft)) y = Math.max(y, oldBottom + height / 2)
     return { element, y: y >= oldBottom ? y + growth : y, height }
   })
   const lowest = Math.max(...placed.map(({ y, height }) => y + height / 2))
