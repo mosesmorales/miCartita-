@@ -48,7 +48,7 @@ flowchart TB
 contracts/   la forma de una carta, la de un tema y las rutas del API
 themes/      un JSON por tema, con su letra, texturas, stickers y cinta
 backend/     Django: letters, photos, access y accounts
-frontend/    Vue: landing, account, reader, editor, decorate, qr y demo
+frontend/    Vue: landing, account, privacy, reader, editor, decorate, qr y demo
 e2e/         pruebas que recorren todo con un navegador
 docs/        las capturas de este archivo
 ```

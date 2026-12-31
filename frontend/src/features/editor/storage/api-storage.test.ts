@@ -97,6 +97,17 @@ describe('API storage', () => {
     await expect(storage.save(id, letter)).rejects.toMatchObject({ kind: 'full' })
   })
 
+  it('tells a letter that is too long from one with something wrong', async () => {
+    respond.mockImplementation(async () => Response.json({ code: 'invalid_letter' }, { status: 422 }))
+    const texts = letter.elements.filter((element) => element.type === 'text')
+    // An accent takes two bytes, so this is over the limit with half as many characters.
+    const long = { ...letter, elements: Array(7).fill({ ...texts[0]!, text: 'á'.repeat(5000) }) }
+
+    await expect(storage.save(id, long)).rejects.toMatchObject({ kind: 'too-long' })
+    await expect(storage.create(long)).rejects.toMatchObject({ kind: 'too-long' })
+    await expect(storage.save(id, letter)).rejects.toMatchObject({ kind: 'rejected' })
+  })
+
   it('knows that there is no connection', async () => {
     respond.mockRejectedValue(new TypeError('Failed to fetch'))
 

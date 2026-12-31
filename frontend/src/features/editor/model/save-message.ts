@@ -30,6 +30,8 @@ export function saveProblem(kind: StorageErrorKind, keptOnDevice: boolean): stri
       return `Esta carta ya no existe. ${safe}.`
     case 'full':
       return `Ya no hay espacio para otra carta o foto. ${safe}; si agregaste una foto, quítala para seguir guardando.`
+    case 'too-long':
+      return `Esta carta ya es demasiado larga. ${safe}; acórtala o repártela en dos cartas.`
     default:
       return `El servidor no aceptó el último cambio. ${safe}; deshaz ese cambio e intenta de nuevo.`
   }
@@ -65,6 +67,8 @@ export function publishProblem(kind: StorageErrorKind): string {
       return 'No hay conexión, así que la carta no se publicó. Tu texto sigue aquí.'
     case 'signed-out':
       return 'Tu sesión se cerró, así que la carta no se publicó. Entra de nuevo e inténtalo otra vez.'
+    case 'too-long':
+      return 'Esta carta es demasiado larga, así que no se publicó. Acórtala o repártela en dos cartas.'
     case 'rejected':
       return 'El servidor no aceptó la carta, así que no se publicó. Revisa la clave y el contenido.'
     default:

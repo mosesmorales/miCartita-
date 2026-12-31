@@ -26,3 +26,13 @@ test('the home page tells what miCartita is for, and lets you open a letter', as
   expect(overflow, 'The page moves sideways').toBeLessThanOrEqual(0)
   expect(calls, 'A visitor needs nothing from the API').toEqual([])
 })
+
+test('the privacy notice is one tap away from the home page', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Aviso de privacidad' }).click()
+
+  await expect(page).toHaveURL('/privacidad')
+  await expect(page.getByRole('heading', { level: 1, name: 'Aviso de privacidad' })).toBeInViewport({ ratio: 1 })
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow, 'The page moves sideways').toBeLessThanOrEqual(0)
+})

@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { routes as privacyRoutes } from '@/features/privacy'
 import { api } from '@/shared/api'
 import { routes } from '.'
 
@@ -35,7 +36,7 @@ function answer(method: 'GET' | 'POST', status: number, body: unknown) {
 async function open(path: string) {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [...routes, { path: '/', name: 'home', component: Blank }, { path: '/:rest(.*)*', component: Blank }],
+    routes: [...routes, ...privacyRoutes, { path: '/', name: 'home', component: Blank }, { path: '/:rest(.*)*', component: Blank }],
   })
   await router.push(path)
   page = mount({ template: '<RouterView />' }, {
@@ -90,6 +91,18 @@ it('creates an account signed by whoever writes', async () => {
     '/api/accounts',
     { body: { name: 'Ana', email: ana.email, password: 'una clave inventada' } },
   ])
+})
+
+it('says who answers for the data, when asked, before taking it', async () => {
+  await open('/crear-cuenta')
+
+  const policy = page.get<HTMLDetailsElement>('details')
+  expect(policy.get('summary').text()).toBe('Ver políticas de privacidad')
+  expect(policy.element.open).toBe(false)
+  expect(policy.text()).toContain('es responsable de tus datos')
+  const notice = policy.get('a[target]')
+  // In another tab: what is already written stays.
+  expect(notice.attributes()).toMatchObject({ href: '/privacidad', target: '_blank' })
 })
 
 it('says what is missing without asking the site', async () => {
